@@ -180,15 +180,13 @@ function createEngine(){
   if(engine&&engineReady)return Promise.resolve(engine);
   return new Promise((resolve,reject)=>{
     try{
-      // Load the engine as a real Worker URL. This avoids Blob-worker restrictions
-      // and lets Stockfish locate its matching WASM file beside the script.
-      const workerUrl="https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js";
+      // A same-origin wrapper avoids browsers blocking a cross-origin Worker.
+      // The wrapper imports Stockfish from unpkg; the WASM URL is passed in the worker hash.
+      const wasmUrl="https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.wasm";
+      const workerUrl="./stockfish-worker.js#"+encodeURIComponent(wasmUrl);
       engine=new Worker(workerUrl);
       let settled=false;
-      const timeout=setTimeout(()=>{
-        if(!settled){settled=true;engine.terminate();engine=null;engineReady=false;
-          reject(new Error("Stockfish не ответил при запуске. Проверь доступ к unpkg.com и обнови страницу."));}
-      },60000);
+      const timeout=setTimeout(()=>{if(!settled){settled=true;engine.terminate();engine=null;engineReady=false;reject(new Error("Stockfish не ответил при запуске. Проверь интернет и обнови страницу."))}},45000);
       engine.onmessage=e=>{
         const line=String(e.data||"");
         if(line==="uciok"){
@@ -196,14 +194,11 @@ function createEngine(){
           engine.postMessage("setoption name MultiPV value 2");
           engine.postMessage("isready");
         }
-        if(line==="readyok"&&!settled){settled=true;clearTimeout(timeout);engineReady=true;resolve(engine);}
+        if(line==="readyok"&&!settled){settled=true;clearTimeout(timeout);engineReady=true;resolve(engine)}
       };
-      engine.onerror=()=>{
-        if(!settled){settled=true;clearTimeout(timeout);engine.terminate();engine=null;engineReady=false;
-          reject(new Error("Браузер не смог загрузить Stockfish с unpkg. Проверь интернет или открой ссылку проверки из инструкции."));}
-      };
+      engine.onerror=()=>{if(!settled){settled=true;clearTimeout(timeout);engine=null;engineReady=false;reject(new Error("Не удалось загрузить Stockfish с CDN. Проверь интернет или попробуй позже."))}};
       engine.postMessage("uci");
-    }catch(e){engine=null;engineReady=false;reject(e);}
+    }catch(e){engine=null;engineReady=false;reject(e)}
   });
 }
 function evaluateFen(fen,depth=8,multiPV=2){
