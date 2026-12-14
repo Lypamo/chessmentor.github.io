@@ -22,7 +22,7 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
 </header>
 <section class="panel">
  <h2 style="margin:0 0 6px">Игра по ссылке</h2>
- <p class="small">Создай комнату и отправь ссылку сопернику. Аккаунты не нужны: соединение между браузерами устанавливается напрямую.</p>
+ <p class="small">Создай комнату и отправь ссылку сопернику. Аккаунты не нужны: подключение и синхронизация ходов работают через Firebase.</p>
  <div class="row" style="margin:12px 0">
   <input id="playerName" class="field grow" maxlength="24" placeholder="Твоё имя (необязательно)">
   <button id="createRoom" class="primary">Создать комнату</button>
@@ -58,21 +58,34 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
 </section>
 <div class="panel">
  <h3 style="margin:0 0 7px">Как это работает</h3>
- <p class="small">Шахматная партия передаётся напрямую между браузерами через WebRTC. Бесплатный PeerJS-сервис используется только для первоначального соединения. Отдельный платный сервер и регистрация не требуются.</p>
- <p class="small">Для соединения обоим игрокам нужен интернет. В некоторых сетях с ограничениями NAT прямое соединение может не установиться. Не закрывай вкладку создателя комнаты во время партии.</p>
+ <p class="small">Firebase Realtime Database используется для синхронизации ходов в реальном времени. Отдельный сервер и регистрация игроков не требуются; вход выполняется анонимно.</p>
+ <p class="small">Для соединения обоим игрокам нужен интернет. Для работы достаточно доступа к Firebase; прямое P2P-соединение и PeerJS не используются. Не закрывай вкладку создателя комнаты во время партии.</p>
 </div>
 <div class="footer">Chess Mentor · Онлайн-режим · Без аккаунтов</div>
 </div>
 <script type="module">
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
-import Peer from "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm";
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransaction, push, remove } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+// Firebase web config is public by design. Replace these placeholders with your project's Web App config.
+const firebaseConfig = {
+  apiKey: "YOUR_FIREBASE_API_KEY",
+  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+  databaseURL: "https://YOUR_DATABASE_NAME-default-rtdb.firebaseio.com",
+  projectId: "YOUR_PROJECT_ID",
+  appId: "YOUR_FIREBASE_APP_ID"
+};
+const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("YOUR_"));
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
-let peer=null,conn=null,role=null,roomId=null,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",roomCreated=false;
+let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false;
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
 function pgn(){return game.pgn({maxWidth:80})}
+function myTurn(){return role==="host"?game.turn()==="w":game.turn()==="b"}
 function render(){
  const root=$("board");root.innerHTML="";
  const board=game.board(),ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
@@ -83,7 +96,7 @@ function render(){
   if(ci===0){const c=document.createElement("span");c.textContent=rank;c.style.cssText="position:absolute;left:3px;top:1px;font-size:9px;color:#243128";btn.append(c)}
   if(ri===7){const c=document.createElement("span");c.textContent="abcdefgh"[file];c.style.cssText="position:absolute;right:3px;bottom:1px;font-size:9px;color:#243128";btn.append(c)}
   if(piece){const sp=document.createElement("span");sp.className="piece "+(piece.color==="w"?"white":"black");sp.textContent=glyph[piece.color][piece.type];btn.append(sp)}
-  btn.disabled=!connected||finished||!myTurn();btn.addEventListener("click",()=>squareClick(square));root.append(btn);
+  btn.disabled=!connected||finished||!myTurn()||pendingMove;btn.addEventListener("click",()=>squareClick(square));root.append(btn);
  }));
  const turn=game.turn()==="w"?"белых":"чёрных";
  $("turnText").textContent=game.isCheckmate()?"Мат":game.isDraw()?"Ничья":"Ход "+turn+(game.isCheck()?" · Шах":"");
@@ -94,76 +107,75 @@ function render(){
  $("roleText").textContent=role==="host"?"Ты играешь белыми":"Ты играешь чёрными";
  const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\n":" "), ""):"Пока нет ходов.";
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
- if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.": "Партия завершена вничью.", "good")}
+ if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good")}
 }
-function myTurn(){return role==="host"?game.turn()==="w":game.turn()==="b"}
-function canPlay(){return connected&&!finished&&!pendingMove&&myTurn()}
-function send(obj){if(conn&&conn.open)conn.send(obj)}
-function snapshot(){return {type:"state",pgn:pgn(),white:role==="host"?(playerName||"Создатель комнаты"):(opponentName||"Создатель комнаты"),black:role==="guest"?(playerName||"Гость"):(opponentName||"Ожидание")}}
-function broadcast(){if(role==="host")send(snapshot())}
-function acceptState(data){
- try{const next=new Chess();if(data.pgn)next.loadPgn(data.pgn);game=next;opponentName=role==="host"?data.black:data.white;connected=true;pendingMove=false;finished=game.isGameOver();selected=null;targets=[];$("gameArea").classList.remove("hidden");gameStatus("Партия синхронизирована.");render()}catch(e){gameStatus("Не удалось синхронизировать партию: "+e.message,"error")}
+function syncState(){return {pgn:pgn(),white:playerName||"Создатель комнаты",black:opponentName||"Гость",updatedAt:Date.now(),ended:game.isGameOver()}}
+async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
+async function initFirebase(){
+ if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
+ app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+ user=(await signInAnonymously(auth)).user;
 }
-function attachConnection(c,isHost){
- conn=c;
- c.on("open",()=>{
-  connected=true;$("gameArea").classList.remove("hidden");status("Соперник подключён. Можно играть.","good");
-  if(isHost){broadcast()}else{send({type:"hello",name:playerName||"Гость"});}
-  render();
+function listenToRoom(){
+ onValue(ref(db,"rooms/"+roomId+"/state"),snap=>{
+  if(role!=="guest"||!snap.exists())return;
+  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);game=next;opponentName=data.white||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");gameStatus("Партия синхронизирована.");render()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
  });
- c.on("data",data=>{
-  if(!data||typeof data!=="object")return;
-  if(isHost&&data.type==="hello"){opponentName=String(data.name||"Гость").slice(0,24);broadcast();status("Подключился игрок: "+opponentName,"good");render();return}
-  if(isHost&&data.type==="move"){
-   if(!connected||finished||game.turn()!=="b")return;
-   try{const m=game.move(data.move);if(!m)return;broadcast();gameStatus("Соперник сыграл "+m.san+".");render();}catch(e){send(snapshot())}
-   return;
-  }
-  if(isHost&&data.type==="resign"){finished=true;gameStatus("Соперник сдался. Ты победил.","good");send({type:"ended",reason:"Соперник сдался."});$("newGame").classList.remove("hidden");render();return}
-  if(isHost&&data.type==="restart"){game=new Chess();finished=false;broadcast();render();gameStatus("Началась новая партия.");return}
-  if(!isHost&&data.type==="state"){acceptState(data);return}
-  if(!isHost&&data.type==="ended"){finished=true;gameStatus(data.reason||"Партия завершена.");render();return}
-  if(!isHost&&data.type==="restart"){game=new Chess();finished=false;render();return}
+ onValue(ref(db,"rooms/"+roomId+"/guestUid"),snap=>{
+  if(role==="host"&&snap.exists()){opponentName="Соперник";connected=true;status("Соперник подключился. Можно играть.","good");render()}
  });
- c.on("close",()=>{connected=false;status("Соединение с соперником потеряно. Создатель комнаты может отправить новую ссылку.","error");gameStatus("Нет соединения.");render()});
- c.on("error",e=>status("Ошибка соединения: "+e.message,"error"));
+ if(role==="host"&&!moveListenerReady){
+  moveListenerReady=true;
+  onChildAdded(ref(db,"rooms/"+roomId+"/moves"),async snap=>{
+   const action=snap.val();if(!action)return;
+   try{
+    if(action.type==="move"&&!finished&&game.turn()==="b"){
+     const played=game.move(action.move);if(played){gameStatus("Соперник сыграл "+played.san+".");await publishState();render()}
+    }else if(action.type==="resign"&&!finished){finished=true;gameStatus("Соперник сдался. Ты победил.","good");await publishState();$("newGame").classList.remove("hidden");render()}
+   }catch(e){gameStatus("Ход соперника не принят: "+e.message,"error")}
+   finally{await remove(snap.ref)}
+  });
+ }
 }
-function startHost(){
- if(peer){peer.destroy();peer=null}role="host";roomCreated=true;playerName=$("playerName").value.trim();game=new Chess();finished=false;pendingMove=false;connected=false;status("Создаём комнату…");
- peer=new Peer(undefined,{debug:1});peer.on("open",id=>{
-  roomId=id;const url=new URL(location.href);url.searchParams.set("room",id);$("inviteLink").value=url.toString();$("inviteArea").classList.remove("hidden");status("Комната готова. Отправь ссылку другу и дождись подключения.");
- });
- peer.on("connection",c=>{
-  if(conn&&conn.open){c.close();return}
-  attachConnection(c,true);
- });
- peer.on("error",e=>status("Не удалось создать комнату: "+e.message,"error"));
+async function startHost(){
+ try{
+  if(!configured){status("Сначала нужно настроить Firebase по инструкции ниже.","error");return}
+  $("createRoom").disabled=true;status("Подключаемся к Firebase…");await initFirebase();
+  role="host";roomId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");playerName=$("playerName").value.trim();game=new Chess();finished=false;pendingMove=false;connected=false;roomRef=ref(db,"rooms/"+roomId);
+  await set(roomRef,{hostUid:user.uid,createdAt:Date.now(),state:{pgn:"",white:playerName||"Создатель комнаты",black:"Гость",updatedAt:Date.now(),ended:false},moves:{}});
+  const url=new URL(location.href);url.searchParams.set("room",roomId);$("inviteLink").value=url.toString();$("inviteArea").classList.remove("hidden");$("gameArea").classList.remove("hidden");status("Комната создана. Отправь ссылку другу.","good");listenToRoom();render();
+ }catch(e){console.error(e);status("Не удалось создать комнату: "+e.message,"error");$("createRoom").disabled=false}
 }
-function joinRoom(id){
- role="guest";roomId=id;playerName=$("playerName").value.trim();status("Подключаемся к комнате…");$("gameArea").classList.remove("hidden");
- peer=new Peer(undefined,{debug:1});
- peer.on("open",()=>{conn=peer.connect(id,{reliable:true});attachConnection(conn,false)});
- peer.on("error",e=>status("Не удалось подключиться: "+e.message+". Проверь ссылку и попробуй ещё раз.","error"));
+async function joinRoom(id){
+ try{
+  if(!configured){status("Firebase ещё не настроен. Владелец сайта должен подключить проект.","error");return}
+  $("createRoom").classList.add("hidden");status("Подключаемся к комнате…");await initFirebase();role="guest";roomId=id;playerName=$("playerName").value.trim();roomRef=ref(db,"rooms/"+roomId);
+  const claim=await runTransaction(ref(db,"rooms/"+roomId+"/guestUid"),current=>current===null?user.uid:current);
+  if(!claim.committed||claim.snapshot.val()!==user.uid)throw new Error("В этой комнате уже есть второй игрок или ссылка неверна.");
+  const roomSnap=await get(roomRef);if(!roomSnap.exists())throw new Error("Комната не найдена. Проверь ссылку.");
+  opponentName=roomSnap.val().state?.white||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");status("Ты подключился. Игра начнётся после синхронизации.","good");listenToRoom();render();
+ }catch(e){console.error(e);status("Не удалось подключиться: "+e.message,"error")}
 }
-function squareClick(square){
- if(!canPlay())return;
+async function squareClick(square){
+ if(!connected||finished||pendingMove||!myTurn())return;
  if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){
   try{const promotion=move.promotion?($("promotion").value||"q"):undefined;const payload={from:selected,to:square};if(promotion)payload.promotion=promotion;
-   if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];broadcast();gameStatus("Ты сыграл "+played.san+".");render()}
-   else{pendingMove=true;send({type:"move",move:payload});selected=null;targets=[];gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
-  }catch(e){gameStatus("Недопустимый ход: "+e.message,"error")}return;
+   if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];await publishState();gameStatus("Ты сыграл "+played.san+".");render()}
+   else{pendingMove=true;selected=null;targets=[];await push(ref(db,"rooms/"+roomId+"/moves"),{type:"move",move:payload,from:user.uid,at:Date.now()});gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
+  }catch(e){gameStatus("Не удалось отправить ход: "+e.message,"error");pendingMove=false;render()}return;
  }}
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&((role==="host"&&piece.color==="w")||(role==="guest"&&piece.color==="b"))){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
 }
 $("createRoom").addEventListener("click",startHost);
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
-$("resign").addEventListener("click",()=>{if(!canPlay())return;if(!confirm("Сдаться?"))return;finished=true;if(role==="host"){send({type:"ended",reason:"Создатель комнаты сдался."});gameStatus("Ты сдался.")}else{send({type:"resign"});gameStatus("Ты сдался.")}render()});
-$("newGame").addEventListener("click",()=>{if(role!=="host"||!conn||!conn.open)return;game=new Chess();finished=false;pendingMove=false;send({type:"restart"});broadcast();gameStatus("Началась новая партия.");render()});
+$("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){await publishState();gameStatus("Ты сдался.")}else{await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,at:Date.now()});gameStatus("Ты сдался.")}render()});
+$("newGame").addEventListener("click",async()=>{if(role!=="host"||!connected)return;game=new Chess();finished=false;pendingMove=false;await publishState();gameStatus("Началась новая партия.");render()});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
 if(invitedRoom){$("createRoom").classList.add("hidden");$("gameArea").classList.remove("hidden");joinRoom(invitedRoom)}else{role="host";$("roleText").textContent="Создай комнату, чтобы играть белыми"}
 $("newGame").classList.add("hidden");
+if(!configured)status("Онлайн-режим переходит на Firebase. Нужно один раз настроить Firebase-проект — инструкция ниже.","error");
 </script>
 </body>
 </html>
