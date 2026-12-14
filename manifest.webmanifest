@@ -1,0 +1,19 @@
+{
+  "name": "Chess Mentor",
+  "short_name": "Chess Mentor",
+  "description": "Шахматный анализатор партий с Stockfish",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e131a",
+  "theme_color": "#10151d",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
