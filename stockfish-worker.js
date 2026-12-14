@@ -1,2 +1,2 @@
-/* Same-origin wrapper for the Stockfish web worker. */
-importScripts("https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js");
+/* Same-origin worker: Stockfish JS and WASM are hosted with the app. */
+importScripts("./stockfish-19-lite-single.js");
