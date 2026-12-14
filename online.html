@@ -41,6 +41,7 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
   </div>
   <div class="row spread" style="margin-bottom:10px"><strong id="turnText">Ожидание соперника</strong><span id="roleText" class="small"></span></div>
   <div id="board" class="board" aria-label="Шахматная доска"></div>
+  <div class="row" style="margin-top:8px"><label class="small" for="promotion">Превращение пешки:</label><select id="promotion" class="field" style="width:auto;padding:7px"><option value="q">Ферзь</option><option value="r">Ладья</option><option value="b">Слон</option><option value="n">Конь</option></select></div>
   <div class="row" style="margin-top:12px">
    <button id="flipBoard" class="ghost">↻ Перевернуть</button>
    <button id="resign" disabled>Сдаться</button>
@@ -67,7 +68,7 @@ import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 import Peer from "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm";
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
-let peer=null,conn=null,role=null,roomId=null,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,playerName="",opponentName="",roomCreated=false;
+let peer=null,conn=null,role=null,roomId=null,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",roomCreated=false;
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
@@ -96,12 +97,12 @@ function render(){
  if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.": "Партия завершена вничью.", "good")}
 }
 function myTurn(){return role==="host"?game.turn()==="w":game.turn()==="b"}
-function canPlay(){return connected&&!finished&&myTurn()}
+function canPlay(){return connected&&!finished&&!pendingMove&&myTurn()}
 function send(obj){if(conn&&conn.open)conn.send(obj)}
 function snapshot(){return {type:"state",pgn:pgn(),white:role==="host"?(playerName||"Создатель комнаты"):(opponentName||"Создатель комнаты"),black:role==="guest"?(playerName||"Гость"):(opponentName||"Ожидание")}}
 function broadcast(){if(role==="host")send(snapshot())}
 function acceptState(data){
- try{const next=new Chess();if(data.pgn)next.loadPgn(data.pgn);game=next;opponentName=role==="host"?data.black:data.white;connected=true;finished=game.isGameOver();selected=null;targets=[];$("gameArea").classList.remove("hidden");gameStatus("Партия синхронизирована.");render()}catch(e){gameStatus("Не удалось синхронизировать партию: "+e.message,"error")}
+ try{const next=new Chess();if(data.pgn)next.loadPgn(data.pgn);game=next;opponentName=role==="host"?data.black:data.white;connected=true;pendingMove=false;finished=game.isGameOver();selected=null;targets=[];$("gameArea").classList.remove("hidden");gameStatus("Партия синхронизирована.");render()}catch(e){gameStatus("Не удалось синхронизировать партию: "+e.message,"error")}
 }
 function attachConnection(c,isHost){
  conn=c;
@@ -118,7 +119,7 @@ function attachConnection(c,isHost){
    try{const m=game.move(data.move);if(!m)return;broadcast();gameStatus("Соперник сыграл "+m.san+".");render();}catch(e){send(snapshot())}
    return;
   }
-  if(isHost&&data.type==="resign"){finished=true;gameStatus("Соперник сдался. Ты победил.","good");send({type:"ended",reason:"Соперник сдался."});render();return}
+  if(isHost&&data.type==="resign"){finished=true;gameStatus("Соперник сдался. Ты победил.","good");send({type:"ended",reason:"Соперник сдался."});$("newGame").classList.remove("hidden");render();return}
   if(isHost&&data.type==="restart"){game=new Chess();finished=false;broadcast();render();gameStatus("Началась новая партия.");return}
   if(!isHost&&data.type==="state"){acceptState(data);return}
   if(!isHost&&data.type==="ended"){finished=true;gameStatus(data.reason||"Партия завершена.");render();return}
@@ -128,7 +129,7 @@ function attachConnection(c,isHost){
  c.on("error",e=>status("Ошибка соединения: "+e.message,"error"));
 }
 function startHost(){
- if(peer){peer.destroy();peer=null}role="host";roomCreated=true;playerName=$("playerName").value.trim();game=new Chess();finished=false;connected=false;status("Создаём комнату…");
+ if(peer){peer.destroy();peer=null}role="host";roomCreated=true;playerName=$("playerName").value.trim();game=new Chess();finished=false;pendingMove=false;connected=false;status("Создаём комнату…");
  peer=new Peer(undefined,{debug:1});peer.on("open",id=>{
   roomId=id;const url=new URL(location.href);url.searchParams.set("room",id);$("inviteLink").value=url.toString();$("inviteArea").classList.remove("hidden");status("Комната готова. Отправь ссылку другу и дождись подключения.");
  });
@@ -149,7 +150,7 @@ function squareClick(square){
  if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){
   try{const promotion=move.promotion?($("promotion").value||"q"):undefined;const payload={from:selected,to:square};if(promotion)payload.promotion=promotion;
    if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];broadcast();gameStatus("Ты сыграл "+played.san+".");render()}
-   else{send({type:"move",move:payload});selected=null;targets=[];gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
+   else{pendingMove=true;send({type:"move",move:payload});selected=null;targets=[];gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
   }catch(e){gameStatus("Недопустимый ход: "+e.message,"error")}return;
  }}
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&((role==="host"&&piece.color==="w")||(role==="guest"&&piece.color==="b"))){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
@@ -157,8 +158,8 @@ function squareClick(square){
 $("createRoom").addEventListener("click",startHost);
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
-$("resign").addEventListener("click",()=>{if(!canPlay())return;if(!confirm("Сдаться?"))return;finished=true;if(role==="host"){broadcast();gameStatus("Ты сдался.")}else{send({type:"resign"});gameStatus("Ты сдался.")}render()});
-$("newGame").addEventListener("click",()=>{if(role!=="host"||!conn||!conn.open)return;game=new Chess();finished=false;send({type:"restart"});broadcast();gameStatus("Началась новая партия.");render()});
+$("resign").addEventListener("click",()=>{if(!canPlay())return;if(!confirm("Сдаться?"))return;finished=true;if(role==="host"){send({type:"ended",reason:"Создатель комнаты сдался."});gameStatus("Ты сдался.")}else{send({type:"resign"});gameStatus("Ты сдался.")}render()});
+$("newGame").addEventListener("click",()=>{if(role!=="host"||!conn||!conn.open)return;game=new Chess();finished=false;pendingMove=false;send({type:"restart"});broadcast();gameStatus("Началась новая партия.");render()});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
 if(invitedRoom){$("createRoom").classList.add("hidden");$("gameArea").classList.remove("hidden");joinRoom(invitedRoom)}else{role="host";$("roleText").textContent="Создай комнату, чтобы играть белыми"}
