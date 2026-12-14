@@ -15,6 +15,23 @@
     .app{max-width:980px;margin:auto;padding:16px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#233b30;display:grid;place-items:center;font-size:27px;color:var(--green)}h1{font-size:20px;margin:0;letter-spacing:.2px}.sub{color:var(--muted);font-size:10px;letter-spacing:1.2px}.pill{font-size:11px;color:var(--green);border:1px solid #39634b;background:#1a3025;border-radius:30px;padding:5px 9px}
     .tabs{display:flex;gap:7px;margin-bottom:14px}.tab{flex:1}.tab.active{background:#294936;border-color:#4c8761}.panel{background:linear-gradient(180deg,#19222e,#151d27);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 12px 30px #0002}.panel h2{font-size:16px;margin:0 0 8px}.muted{color:var(--muted)}.smalltxt{font-size:12px;color:var(--muted)}textarea{width:100%;min-height:180px;resize:vertical;border-radius:12px;border:1px solid var(--line);background:#0e151e;color:var(--text);padding:12px;outline:none}textarea:focus{border-color:#6ba982}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.hidden{display:none!important}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);gap:14px;align-items:start}.board-wrap{max-width:600px;margin:auto;position:relative}.board{display:grid;position:relative;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #293441;border-radius:7px;overflow:hidden;box-shadow:0 12px 32px #0005;touch-action:manipulation}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:0;padding:0;color:#17191d;font-size:clamp(25px,7vw,54px);line-height:1}.sq.light{background:#e8d8bd}.sq.dark{background:#78916f}.sq.best-from{box-shadow:inset 0 0 0 4px #65d6a0}.sq.best-to{box-shadow:inset 0 0 0 5px #65d6a0;background:#9fbd70!important}.sq.selected{box-shadow:inset 0 0 0 4px #f4d35e}.sq.last{background:#c9b65f}.sq.legal:after{content:"";position:absolute;width:25%;height:25%;border-radius:50%;background:#213d2d88}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #203a2b88;border-radius:50%}.piece.white{color:#fffdf4;text-shadow:1px 2px 2px #1a1a1a,-.5px -.5px #222}.piece.black{color:#20242a;text-shadow:0 1px 1px #fff8}.coords{position:absolute;font-size:9px;left:3px;top:1px;color:#243128}.move-list{max-height:300px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:8px;display:grid;grid-template-columns:38px 1fr 1fr;gap:3px 6px}.move-num{color:#77879a;text-align:right;font-size:12px;padding:5px 0}.move{border:0;background:transparent;text-align:left;padding:5px 7px;border-radius:7px;font-size:13px}.move.current{background:#34553f;color:#e3f7e8}.move.bad{color:#ff9999}.move.warn{color:#f0d17a}.move.good{color:#9ed7ad}.eval{font-size:25px;font-weight:700}.stat{background:#111923;border:1px solid var(--line);border-radius:12px;padding:10px;min-width:100px;flex:1}.stat b{font-size:18px;display:block}.tag{display:inline-block;border-radius:20px;padding:3px 8px;font-size:11px;background:#283443;color:#c5d1df}.tag.blunder,.tag.mistake{background:#4b282c;color:#ffb5b5}.tag.inaccuracy{background:#4a3b22;color:#f5d58c}.tag.good{background:#21412f;color:#b8ebc7}.tag.best{background:#24404b;color:#b7e5ef}.analysis-item{padding:10px 0;border-bottom:1px solid #293543}.analysis-item:last-child{border:0}.analysis-item strong{font-size:13px}.bar{height:7px;border-radius:8px;background:#273443;overflow:hidden}.bar>i{display:block;height:100%;background:var(--green);width:0}.saved-item{padding:10px;border:1px solid var(--line);border-radius:12px;margin-top:8px;display:flex;justify-content:space-between;gap:8px;align-items:center}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.warn{background:#3a3020;color:#f0d79c}.notice.error{background:#3b2529;color:#ffb9b9}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
     @media(max-width:720px){.app{padding:12px 10px 30px}.layout{grid-template-columns:1fr}.panel{padding:12px}.board-wrap{max-width:100%}.board{border-width:3px}.sq{font-size:clamp(27px,10vw,50px)}.move-list{max-height:220px}}
+
+    .grade-dot{display:inline-block;width:9px;height:9px;min-width:9px;border-radius:50%;vertical-align:middle;background:#758397;box-shadow:0 0 0 2px #ffffff12}
+    .grade-dot.best,.grade-dot.good{background:#39c978}.grade-dot.inaccuracy{background:#e8c34f}.grade-dot.mistake{background:#f08b42}.grade-dot.blunder{background:#ef525b}
+    .move{display:flex;align-items:center;gap:7px;min-width:0}.move .move-san{overflow:hidden;text-overflow:ellipsis}
+    .move-insight{margin-top:9px;padding:10px 11px;border:1px solid var(--line);border-left:3px solid var(--green);border-radius:12px;background:#111b25;display:flex;flex-direction:column;gap:5px}
+    .move-insight.inaccuracy{border-left-color:var(--yellow)}.move-insight.mistake{border-left-color:#f08b42}.move-insight.blunder{border-left-color:#ef525b}
+    .insight-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:12px}.insight-head strong{font-size:13px}.insight-best{font-size:12px;color:var(--muted)}
+    .insight-action{align-self:flex-end;padding:5px 9px;font-size:12px;border-radius:9px;background:#263b30;border-color:#416c50;color:#d9f7e3}
+    .analysis-row{width:100%;display:flex;align-items:center;gap:9px;text-align:left;padding:9px 8px;margin-top:5px;background:#111923;border:1px solid #293543;border-radius:10px}
+    .analysis-row .analysis-main{flex:1;min-width:0}.analysis-row .analysis-main strong{font-size:13px}.analysis-row .analysis-sub{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+    .analysis-modal{position:fixed;inset:0;z-index:1000;background:#05090dcc;display:flex;align-items:flex-end;justify-content:center;padding:10px}
+    .analysis-modal.hidden{display:none!important}.analysis-sheet{width:min(680px,100%);max-height:min(82vh,760px);overflow:auto;background:linear-gradient(180deg,#1b2633,#121a24);border:1px solid #465365;border-radius:20px;padding:15px;box-shadow:0 18px 70px #0009;overscroll-behavior:contain}
+    .analysis-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;position:sticky;top:-15px;background:#1a2531;padding:2px 0 10px;z-index:2}
+    .analysis-sheet h3{margin:0;font-size:16px}.analysis-detail-block{background:#111923;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:9px;font-size:13px}
+    .analysis-detail-block p{margin:5px 0 0;color:#d2dbe5}.analysis-detail-best{font-size:19px;font-weight:700;color:#b8ebc7}
+    @media(min-width:721px){.analysis-modal{align-items:center}.analysis-sheet{max-height:80vh}}
+    @media(max-width:720px){.move-insight{padding:9px}.analysis-modal{padding:0}.analysis-sheet{max-height:84dvh;border-radius:20px 20px 0 0;padding:14px 13px calc(14px + env(safe-area-inset-bottom))}.analysis-sheet-head{top:-14px}}
   </style>
 </head>
 <body>
@@ -41,6 +58,7 @@
       <div class="panel">
         <div class="row spread" style="margin-bottom:10px"><div><h2 id="gameTitle">Партия</h2><div id="gameMeta" class="smalltxt"></div></div><span class="tag" id="turnTag">Ход белых</span></div>
         <div class="board-wrap"><div id="board" class="board" aria-label="Шахматная доска"></div><svg id="arrowLayer" viewBox="0 0 800 800" aria-hidden="true" style="position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible"></svg></div>
+        <div id="moveInsight" class="move-insight hidden" aria-live="polite"></div>
         <div class="row spread" style="margin-top:12px">
           <button id="first" class="small" title="В начало">|◀</button><button id="prev" class="small">◀ Назад</button><span id="moveCounter" class="smalltxt">0 / 0</span><button id="next" class="small">Вперёд ▶</button><button id="last" class="small" title="В конец">▶|</button>
         </div>
@@ -72,6 +90,12 @@
   <section id="library" class="view hidden">
     <div class="panel"><div class="row spread"><h2>Сохранённые партии</h2><span class="tag" id="savedCount">0</span></div><p class="smalltxt">Партии хранятся локально в этом браузере на устройстве.</p><div id="savedGames"><p class="smalltxt">Пока нет сохранённых партий.</p></div></div>
   </section>
+  <div id="analysisModal" class="analysis-modal hidden" role="dialog" aria-modal="true" aria-labelledby="analysisModalTitle">
+    <div class="analysis-sheet">
+      <div class="analysis-sheet-head"><h3 id="analysisModalTitle">Разбор хода</h3><button id="closeAnalysisModal" class="small ghost" aria-label="Закрыть">✕</button></div>
+      <div id="analysisModalContent"></div>
+    </div>
+  </div>
   <div class="footer">Chess Mentor · Анализ движком Stockfish · Данные остаются на устройстве</div>
 </div>
 
@@ -121,7 +145,8 @@ function renderBoard(){
   const c=new Chess(currentFen()), board=c.board(), root=$("board");root.innerHTML="";
   const ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1], cols=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
   const last=cursor?moves[cursor-1]:null;
-  const hint=training?.bestMove || analysis.find(x=>x.ply===cursor+1)?.bestMove;
+  const currentReview=analysis.find(x=>x.ply===cursor), nextReview=analysis.find(x=>x.ply===cursor+1);
+  const hint=training?.bestMove || (!currentReview?nextReview?.bestMove:null);
   ranks.forEach((rank,ri)=>cols.forEach((file,ci)=>{
     const square=files[file]+rank, piece=board[8-rank][file], btn=document.createElement("button");
     btn.className="sq "+(((rank+file)%2===0)?"light":"dark");
@@ -134,29 +159,67 @@ function renderBoard(){
     if(piece){const sp=document.createElement("span");sp.className="piece "+(piece.color==="w"?"white":"black");sp.textContent=pieceGlyph[piece.color][piece.type];btn.append(sp)}
     btn.addEventListener("click",()=>squareClick(square));root.append(btn);
   }));
-  drawArrow(hint);
+  const svg=$("arrowLayer");svg.innerHTML="";
+  if(hint)drawArrow(hint,"#39c978",.72,"bestArrow",10);
+  if(currentReview&&cursor>0){const played=moves[cursor-1],playedUci=played.from+played.to+(played.promotion||"");if(playedUci!==hint)drawArrow(playedUci,gradeColor(currentReview.kind),.95,"playedArrow",14);}
   $("turnTag").textContent=c.isCheck()?"ШАХ · "+(c.turn()==="w"?"белые":"чёрные")+" ходят":(c.turn()==="w"?"Ход белых":"Ход чёрных");
 }
-function drawArrow(uci){
-  const svg=$("arrowLayer");svg.innerHTML="";if(!uci||uci==="(none)"||uci.length<4)return;
+function gradeColor(kind){return ({best:"#39c978",good:"#39c978",inaccuracy:"#e8c34f",mistake:"#f08b42",blunder:"#ef525b"})[kind]||"#39c978"}
+function drawArrow(uci,color="#39c978",opacity=.9,id="arrHead",width=13){
+  const svg=$("arrowLayer");if(!uci||uci==="(none)"||uci.length<4)return;
   const coord=sq=>{let f=files.indexOf(sq[0]),r=8-Number(sq[1]);if(flipped){f=7-f;r=7-r}return {x:f*100+50,y:r*100+50}};
-  const a=coord(uci.slice(0,2)),b=coord(uci.slice(2,4));
-  const ns="http://www.w3.org/2000/svg";const defs=document.createElementNS(ns,"defs"),marker=document.createElementNS(ns,"marker");marker.setAttribute("id","arrHead");marker.setAttribute("markerWidth","7");marker.setAttribute("markerHeight","7");marker.setAttribute("refX","5");marker.setAttribute("refY","3");marker.setAttribute("orient","auto");const path=document.createElementNS(ns,"path");path.setAttribute("d","M0,0 L6,3 L0,6 Z");path.setAttribute("fill","#16a36a");marker.append(path);defs.append(marker);svg.append(defs);
-  const line=document.createElementNS(ns,"line");line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);line.setAttribute("stroke","#16a36a");line.setAttribute("stroke-width","13");line.setAttribute("stroke-linecap","round");line.setAttribute("marker-end","url(#arrHead)");line.setAttribute("opacity",".9");svg.append(line);
+  const a=coord(uci.slice(0,2)),b=coord(uci.slice(2,4)),ns="http://www.w3.org/2000/svg";
+  const defs=svg.querySelector("defs")||document.createElementNS(ns,"defs");
+  const marker=document.createElementNS(ns,"marker");marker.setAttribute("id",id);marker.setAttribute("markerWidth","7");marker.setAttribute("markerHeight","7");marker.setAttribute("refX","5");marker.setAttribute("refY","3");marker.setAttribute("orient","auto");
+  const path=document.createElementNS(ns,"path");path.setAttribute("d","M0,0 L6,3 L0,6 Z");path.setAttribute("fill",color);marker.append(path);defs.append(marker);if(!defs.parentNode)svg.append(defs);
+  const line=document.createElementNS(ns,"line");line.setAttribute("x1",a.x);line.setAttribute("y1",a.y);line.setAttribute("x2",b.x);line.setAttribute("y2",b.y);line.setAttribute("stroke",color);line.setAttribute("stroke-width",width);line.setAttribute("stroke-linecap","round");line.setAttribute("marker-end","url(#"+id+")");line.setAttribute("opacity",opacity);svg.append(line);
 }
 function renderMoves(){
   const el=$("moves");el.innerHTML="";
   if(!moves.length){el.innerHTML='<span class="smalltxt">Нет ходов</span>';return}
   for(let i=0;i<moves.length;i+=2){
     const num=document.createElement("span");num.className="move-num";num.textContent=(i/2+1)+".";
-    const w=document.createElement("button");w.className="move"+(cursor===i+1?" current":"");w.textContent=moves[i].san;w.onclick=()=>{cursor=i+1;renderAll()};
-    const b=document.createElement("button");b.className="move"+(cursor===i+2?" current":"");b.textContent=moves[i+1]?.san||"";b.onclick=()=>{cursor=i+2;renderAll()};if(!moves[i+1])b.disabled=true;
-    el.append(num,w,b);
+    const makeMoveButton=(index)=>{
+      const m=moves[index],item=analysis.find(x=>x.ply===index+1),btn=document.createElement("button");
+      btn.className="move"+(cursor===index+1?" current":"");
+      if(item){const dot=document.createElement("span");dot.className="grade-dot "+item.kind;dot.title=item.label;btn.append(dot)}
+      const san=document.createElement("span");san.className="move-san";san.textContent=m.san;btn.append(san);
+      btn.onclick=()=>{cursor=index+1;training=null;renderAll()};return btn;
+    };
+    const w=makeMoveButton(i);el.append(num,w);
+    if(moves[i+1])el.append(makeMoveButton(i+1));
+    else{const empty=document.createElement("span");el.append(empty)}
   }
   const active=el.querySelector(".current");if(active)active.scrollIntoView({block:"nearest"});
 }
+function renderMoveInsight(){
+  const el=$("moveInsight");const a=analysis.find(x=>x.ply===cursor)||analysis.find(x=>x.ply===cursor+1);
+  if(!analysis.length){el.classList.add("hidden");el.innerHTML="";return}
+  if(!a){el.classList.remove("hidden");el.className="move-insight";el.innerHTML='<div class="smalltxt">Для этого хода оценка ещё не готова.</div>';return}
+  el.className="move-insight "+a.kind;el.classList.remove("hidden");
+  const side=a.color==="w"?"белые":"чёрные";
+  el.innerHTML=`<div class="insight-head"><span class="grade-dot ${a.kind}"></span><strong>${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} ${escapeHtml(a.played)}</strong><span class="tag ${a.kind}">${escapeHtml(a.label)}</span><span class="smalltxt">${side}</span></div><div class="insight-best">Лучше: <b>${escapeHtml(a.bestSan||"—")}</b> · потеря ≈ ${a.loss} cp</div><button class="insight-action" type="button">Полный разбор →</button>`;
+  el.querySelector("button").onclick=()=>openAnalysisDetail(a);
+}
+function openAnalysisDetail(a){
+  $("analysisModalTitle").textContent=`Ход ${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} · ${a.played}`;
+  const alts=(a.alternatives||[]).map(x=>`<div class="smalltxt">${x.rank===1?"Лучший":"Вариант"}: <b>${escapeHtml(x.san||"—")}</b></div>`).join("");
+  $("analysisModalContent").innerHTML=`
+    <div class="analysis-detail-block"><div class="row spread"><span class="tag ${a.kind}">${escapeHtml(a.label)}</span><span class="smalltxt">${a.color==="w"?"Белые":"Чёрные"} · потеря ≈ ${a.loss} cp</span></div><div class="smalltxt" style="margin-top:8px">Сыграно</div><div class="analysis-detail-best">${escapeHtml(a.played)}</div><div class="smalltxt">Лучше было сыграть: <b>${escapeHtml(a.bestSan||"—")}</b></div></div>
+    <div class="analysis-detail-block"><b>Почему это важно</b><p>${escapeHtml(a.note||"Нет дополнительного объяснения.")}</p></div>
+    <div class="analysis-detail-block"><b>На что обратить внимание</b><p>${escapeHtml(a.lesson||"Сравни сыгранный ход с лучшим вариантом Stockfish.")}</p></div>
+    <div class="analysis-detail-block"><b>Другие варианты</b><div style="margin-top:7px">${alts||'<span class="smalltxt">Дополнительных вариантов нет.</span>'}</div></div>
+    <button id="goToReviewedMove" class="primary" style="width:100%;margin-top:11px">Показать ход на доске</button>`;
+  $("goToReviewedMove").onclick=()=>{cursor=a.ply;training=null;renderAll();closeAnalysisDetail()};
+  $("analysisModal").classList.remove("hidden");document.body.style.overflow="hidden";
+}
+function closeAnalysisDetail(){$("analysisModal").classList.add("hidden");document.body.style.overflow=""}
+$("closeAnalysisModal").onclick=closeAnalysisDetail;
+$("analysisModal").addEventListener("click",e=>{if(e.target===$("analysisModal"))closeAnalysisDetail()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("analysisModal").classList.contains("hidden"))closeAnalysisDetail()});
+
 function renderAll(){
-  renderBoard();renderMoves();$("moveCounter").textContent=cursor+" / "+moves.length;
+  renderBoard();renderMoves();renderMoveInsight();$("moveCounter").textContent=cursor+" / "+moves.length;
   $("first").disabled=cursor===0;$("prev").disabled=cursor===0;$("next").disabled=cursor===moves.length;$("last").disabled=cursor===moves.length;
   const a=analysis.find(x=>x.ply===cursor);$("evalText").textContent=a?a.evalText:"—";$("bestMove").textContent=a?a.bestSan||a.bestMove:"—";
   $("positionNote").textContent=a?a.note:"Выбери ход в списке или перемещайся кнопками.";
@@ -267,11 +330,17 @@ async function runAnalysis(){
 function renderAnalysis(){
   $("analysisCount").textContent=analysis.length+" оценок";
   $("analysisList").innerHTML="";
+  if(!analysis.length){$("analysisList").innerHTML='<p class="smalltxt">Нажми «Анализ Stockfish», чтобы проверить ходы движком.</p>';renderMoveInsight();return}
   analysis.forEach(a=>{
-    const div=document.createElement("div");div.className="analysis-item";
-    div.innerHTML=`<div class="row spread"><strong>${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} ${escapeHtml(a.played)} · ${a.color==="w"?"белые":"чёрные"}</strong><span class="tag ${a.kind}">${a.label}</span></div><div class="smalltxt">Лучше: <b>${escapeHtml(a.bestSan)}</b> · потеря ≈ ${a.loss} cp</div><div class="smalltxt">Другой вариант: ${(a.alternatives||[]).map(x=>escapeHtml(x.san)).join(" · ")||"нет данных"}</div><div class="notice" style="margin-top:7px"><b>Почему так?</b><br>${escapeHtml(a.note||"")}<br><br><b>На что обратить внимание:</b><br>${escapeHtml(a.lesson||"")}</div><div class="smalltxt" style="margin-top:6px">Нажми, чтобы перейти к позиции перед этим ходом.</div>`;
-    div.addEventListener("click",()=>{cursor=a.ply-1;training=null;renderAll()});$("analysisList").append(div);
+    const row=document.createElement("button");row.type="button";row.className="analysis-row";
+    const dot=document.createElement("span");dot.className="grade-dot "+a.kind;
+    const main=document.createElement("span");main.className="analysis-main";
+    main.innerHTML=`<strong>${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} ${escapeHtml(a.played)}</strong><span class="analysis-sub">Лучше: ${escapeHtml(a.bestSan||"—")} · −${a.loss} cp</span>`;
+    const tag=document.createElement("span");tag.className="tag "+a.kind;tag.textContent=a.label;
+    row.append(dot,main,tag);row.onclick=()=>{cursor=a.ply;training=null;renderAll();openAnalysisDetail(a)};
+    $("analysisList").append(row);
   });
+  renderMoves();renderMoveInsight();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderSaved(){
