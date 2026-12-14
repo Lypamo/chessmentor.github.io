@@ -108,11 +108,13 @@ import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransacti
 
 // Firebase web config is public by design. Replace these placeholders with your project's Web App config.
 const firebaseConfig = {
-  apiKey: "YOUR_FIREBASE_API_KEY",
-  authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-  databaseURL: "https://YOUR_DATABASE_NAME-default-rtdb.firebaseio.com",
-  projectId: "YOUR_PROJECT_ID",
-  appId: "YOUR_FIREBASE_APP_ID"
+  apiKey: "AIzaSyCjGYElAvOoVOVbfW7z1B95BSOp-AiId1s",
+  authDomain: "chessmentor-abbc2.firebaseapp.com",
+  databaseURL: "https://chessmentor-abbc2-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "chessmentor-abbc2",
+  storageBucket: "chessmentor-abbc2.firebasestorage.app",
+  messagingSenderId: "249726578144",
+  appId: "1:249726578144:web:a00e12e4ebb41d8ce44f85"
 };
 const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("YOUR_"));
 const $=id=>document.getElementById(id);
