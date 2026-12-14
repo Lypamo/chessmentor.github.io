@@ -17,10 +17,14 @@ A dark, mobile-first chess game analyzer for PGN games, configured to recognize 
 3. Choose Chrome menu → **Install app** / **Add to Home screen**.
 
 ## Notes and limitations
-- Stockfish and chess.js are loaded from public CDNs. An internet connection is needed on first load; engine availability depends on the CDN and browser's WebAssembly/Worker support.
+- Stockfish Lite Single is loaded as a direct Worker from unpkg.com; its matching WASM file is loaded from the same package directory. chess.js is loaded from a public CDN. An internet connection is needed on first load; engine availability depends on the CDN and browser's WebAssembly/Worker support.
 - This is a PWA package, **not a signed APK**. A native APK requires a separate Android build/signing step (for example with Capacitor and Android Studio).
 - The mobile-friendly default is depth 8 and up to two candidate moves. Each completed move is saved as progress. Analysis speed depends on the phone and network.
 - Accuracy is a transparent estimate derived from evaluation loss, not Chess.com's proprietary accuracy calculation.
 - The project has been syntax-checked, but the Stockfish CDN worker and full engine analysis still need a real-device browser test after deployment.
 
 - Move explanations distinguish engine evaluation from coaching advice. The app gives a practical checklist, but it does not yet reliably identify every specific tactical motif (such as a pinned piece or a missed fork).
+
+
+## Stockfish CDN check
+If analysis reports a Stockfish loading error, open this exact script URL in Chrome: https://unpkg.com/stockfish@19.0.1/bin/stockfish-19-lite-single.js . A JavaScript file or download is expected; do not try to open the WASM file directly. The worker script loads its matching WASM file automatically.
