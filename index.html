@@ -361,33 +361,6 @@ function renderAnalysis(){
   renderMoves();renderMoveInsight();populateFreeTraining();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function explainPositionLine(fen,pv){
-  const c=new Chess(fen),movesOut=[],pieceNames={p:"Пешка",n:"Конь",b:"Слон",r:"Ладья",q:"Ферзь",k:"Король"};
-  for(const uci of (pv||[])){
-    if(!uci||uci==="(none)"||uci.length<4)break;
-    let m;try{m=c.move({from:uci.slice(0,2),to:uci.slice(2,4),promotion:uci[4]||"q"})}catch{m=null}
-    if(!m)break;
-    const color=m.color==="w"?"Белые":"Чёрные",name=pieceNames[m.piece]||"Фигура",from=m.from,to=m.to;
-    let explanation="";
-    if(m.san==="O-O"||m.san==="O-O-O"){
-      const rank=m.color==="w"?"1":"8",short=m.san==="O-O";
-      const kingTo=short?"g":"c",rookFrom=short?"h":"a",rookTo=short?"f":"d";
-      explanation=(short?"Короткая":"Длинная")+" рокировка (король "+(m.color==="w"?"e":"e")+rank+" -> "+kingTo+rank+", ладья "+rookFrom+rank+" -> "+rookTo+rank+"): король перемещается в более безопасное место, а ладья подключается к игре.";
-    }else if(m.captured){
-      explanation="рубит фигуру на "+to+". Так ты убираешь фигуру соперника и меняешь соотношение сил.";
-    }else if(m.san.includes("#")){
-      explanation="даёт мат: король соперника уже не может спастись.";
-    }else if(m.san.includes("+")){
-      explanation="даёт шах — сопернику нужно немедленно защитить короля.";
-    }else if(m.piece==="p"){
-      explanation="продвигает пешку вперёд, занимает пространство и контролирует клетки рядом с ней.";
-    }else{
-      explanation="переводит фигуру на "+to+", откуда она может активнее участвовать в игре и влиять на важные клетки.";
-    }
-    movesOut.push({color,name,from,to,explanation});
-  }
-  return {notation:movesOut.map(x=>x.san).filter(Boolean),moves:movesOut};
-}
 function renderFreePositionExplanation(fen,pv){
   const root=$("freeExplanation"),c=new Chess(fen),notation=[],rows=[];
   for(const uci of (pv||[])){
