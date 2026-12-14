@@ -4,6 +4,10 @@
 
 [Открыть приложение](https://lypamo.github.io/chessmentor.github.io/) · [Репозиторий GitHub](https://github.com/Lypamo/chessmentor.github.io)
 
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-f1e05a) ![Chess](https://img.shields.io/badge/domain-chess-779556) ![Stockfish](https://img.shields.io/badge/engine-Stockfish-blue) ![PWA](https://img.shields.io/badge/PWA-supported-5a0fc8) ![GitHub Pages](https://img.shields.io/badge/host-GitHub%20Pages-222)
+
+**Теги проекта:** `chess` · `chess-analysis` · `stockfish` · `chess-training` · `javascript` · `pwa` · `github-pages`
+
 ---
 
 ## Возможности
@@ -50,6 +54,17 @@
 
 ### 6. Установка как PWA
 Приложение содержит манифест и Service Worker. Поддерживаемый браузер может предложить установить Chess Mentor на главный экран или рабочий стол. Это веб-приложение, а не отдельный подписанный APK.
+
+---
+
+## Последние обновления
+
+### 14 декабря 2026
+- **Разбор партий:** добавлены проценты точности отдельно для белых и чёрных.
+- **Свободная доска:** добавлены текстовые пояснения к вариантам Stockfish с обозначением фигур, координат и смысла ходов.
+- **Тренировка:** добавлен выбор партии из сохранённой истории для тренировки на её ошибках.
+- **Список ходов:** ходы белых и чёрных получили отдельное визуальное оформление; текущий ход выделяется дополнительно.
+- **Документация:** README обновлён под актуальные возможности приложения.
 
 ---
 
@@ -108,7 +123,11 @@
 
 ## Лицензии и сторонние компоненты
 
-Chess Mentor использует сторонние компоненты, в частности chess.js и Stockfish. Их исходные лицензии и условия распространения необходимо учитывать отдельно от кода самого приложения. Stockfish распространяется по лицензии GPL; при распространении движка и его модификаций следует соблюдать соответствующие требования лицензии. Проект не заявляет о принадлежности к Chess.com, Lichess или разработчикам Stockfish.
+- **Stockfish.js 19.0.1 Lite** — GPL-3.0. Текст лицензии: [licenses/Stockfish-GPL-3.0.txt](licenses/Stockfish-GPL-3.0.txt). Исходный проект: [nmrugg/stockfish.js v19.0.1](https://github.com/nmrugg/stockfish.js/tree/v19.0.1).
+- **chess.js 1.4.0** — BSD-2-Clause; библиотека загружается с jsDelivr. Текст лицензии: [licenses/chess.js-BSD-2-Clause.txt](licenses/chess.js-BSD-2-Clause.txt).
+- Подробности и сведения об атрибуции: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Лицензии сторонних компонентов не означают, что весь исходный код Chess Mentor автоматически распространяется под этими лицензиями. Для собственного кода проекта отдельная лицензия пока не указана.
 
 ---
 
