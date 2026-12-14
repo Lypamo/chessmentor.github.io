@@ -180,30 +180,22 @@ function createEngine(){
   if(engine&&engineReady)return Promise.resolve(engine);
   return new Promise((resolve,reject)=>{
     try{
-      // Use absolute same-origin URLs so GitHub Pages project paths are handled correctly.
-      const wasmUrl=new URL("./stockfish-19-lite-single.wasm",document.baseURI).href;
-      const workerUrl=new URL("./stockfish-worker.js",document.baseURI).href+"#"+encodeURIComponent(wasmUrl);
+      // Stockfish's browser build is itself a Worker script; it locates the
+      // matching .wasm file next to its own URL automatically.
+      const workerUrl=new URL("./stockfish-19-lite-single.js",document.baseURI);
       engine=new Worker(workerUrl);
-      let settled=false,uciSent=false;
+      let settled=false;
       const fail=message=>{
         if(settled)return;
         settled=true;clearTimeout(timeout);
         try{engine?.terminate()}catch{}
         engine=null;engineReady=false;reject(new Error(message));
       };
-      const timeout=setTimeout(()=>fail("Stockfish не ответил при запуске. Проверь, что файлы движка доступны, и обнови страницу."),60000);
+      const timeout=setTimeout(()=>fail("Stockfish не ответил при запуске за 60 секунд. Проверь доступность файлов движка и обнови страницу."),60000);
       engine.onmessage=e=>{
         const line=String(e.data||"");
-        if(line==="__worker_loaded"){
-          if(!uciSent){uciSent=true;engine.postMessage("uci")}
-          return;
-        }
-        if(line.startsWith("__worker_error:")){
-          fail("Ошибка загрузки Stockfish: "+line.slice(15));
-          return;
-        }
+        if(line.startsWith("info "))return;
         if(line==="uciok"){
-          engine.postMessage("setoption name Threads value 1");
           engine.postMessage("setoption name MultiPV value 2");
           engine.postMessage("isready");
         }
@@ -213,8 +205,9 @@ function createEngine(){
       };
       engine.onerror=e=>{
         const detail=e?.message||"неизвестная ошибка Worker";
-        fail("Ошибка Worker Stockfish: "+detail);
+        fail("Ошибка загрузки Stockfish: "+detail);
       };
+      engine.postMessage("uci");
     }catch(e){engine=null;engineReady=false;reject(e)}
   });
 }
