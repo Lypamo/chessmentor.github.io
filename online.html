@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151d">
+<title>Chess Mentor — Онлайн</title>
+<style>
+:root{color-scheme:dark;--bg:#0e131a;--panel:#171f2a;--panel2:#202b38;--line:#303d4d;--text:#edf2f7;--muted:#9baabd;--green:#80c99a;--green2:#254b38;--red:#f08080}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172331 0,#0e131a 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:980px;margin:auto;padding:16px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#233b30;display:grid;place-items:center;font-size:27px;color:var(--green)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:10px;letter-spacing:1.2px}a{color:#a9d8b8}
+.panel{background:linear-gradient(180deg,#19222e,#151d27);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 12px 30px #0002}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);gap:14px;align-items:start}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #293441;border-radius:7px;overflow:hidden;box-shadow:0 12px 32px #0005}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:0;padding:0;font-size:clamp(25px,7vw,54px);line-height:1;cursor:pointer}.sq.light{background:#e8d8bd}.sq.dark{background:#78916f}.sq.selected{box-shadow:inset 0 0 0 4px #f4d35e}.sq.legal:after{content:"";width:25%;height:25%;border-radius:50%;background:#213d2d88}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #203a2b88;border-radius:50%}.piece.white{color:#fffdf4;text-shadow:1px 2px 2px #1a1a1a,-.5px -.5px #222}.piece.black{color:#20242a;text-shadow:0 1px 1px #fff8}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--green2);border-color:#3b7653;color:#d9f7e3}button.ghost{background:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.muted,.small{color:var(--muted);font-size:12px}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.error{background:#3b2529;color:#ffb9b9}.notice.good{background:#1d3829;color:#c6ebd0}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f161f;color:var(--text)}.players{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}.player{padding:10px;border-radius:10px;min-width:0}.player.white{background:#e8e4dc;color:#20242a}.player.black{background:#252b34;color:#f1f3f5}.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{font-size:10px;opacity:.7}.moves{max-height:270px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:9px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
+@media(max-width:720px){.app{padding:12px 10px 30px}.layout{grid-template-columns:1fr}.panel{padding:12px}.sq{font-size:clamp(27px,10vw,50px)}}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="top">
+ <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">ОНЛАЙН-ПАРТИЯ</div></div></div>
+ <a href="./">← Вернуться в Chess Mentor</a>
+</header>
+<section class="panel">
+ <h2 style="margin:0 0 6px">Игра по ссылке</h2>
+ <p class="small">Создай комнату и отправь ссылку сопернику. Аккаунты не нужны: соединение между браузерами устанавливается напрямую.</p>
+ <div class="row" style="margin:12px 0">
+  <input id="playerName" class="field grow" maxlength="24" placeholder="Твоё имя (необязательно)">
+  <button id="createRoom" class="primary">Создать комнату</button>
+ </div>
+ <div id="inviteArea" class="hidden">
+  <label class="small" for="inviteLink">Ссылка-приглашение</label>
+  <div class="row" style="margin-top:5px"><input id="inviteLink" class="field grow" readonly><button id="copyLink">Копировать</button></div>
+ </div>
+ <div id="connectionStatus" class="notice" style="margin-top:10px">Создай комнату или открой ссылку-приглашение от друга.</div>
+</section>
+<section id="gameArea" class="layout hidden">
+ <div class="panel">
+  <div class="players">
+   <div class="player white"><small>БЕЛЫЕ · ХОДЯТ ПЕРВЫМИ</small><strong id="whiteName">Игрок 1</strong><small id="whiteState">Ожидание</small></div>
+   <div class="player black"><small>ЧЁРНЫЕ</small><strong id="blackName">Игрок 2</strong><small id="blackState">Ожидание</small></div>
+  </div>
+  <div class="row spread" style="margin-bottom:10px"><strong id="turnText">Ожидание соперника</strong><span id="roleText" class="small"></span></div>
+  <div id="board" class="board" aria-label="Шахматная доска"></div>
+  <div class="row" style="margin-top:12px">
+   <button id="flipBoard" class="ghost">↻ Перевернуть</button>
+   <button id="resign" disabled>Сдаться</button>
+   <button id="newGame" class="hidden">Новая партия</button>
+  </div>
+  <div id="gameStatus" class="notice" style="margin-top:10px">После подключения соперника можно начинать.</div>
+ </div>
+ <div class="panel">
+  <h3 style="margin:0 0 8px">Ходы партии</h3>
+  <div id="moveList" class="moves">Пока нет ходов.</div>
+  <div class="row" style="margin-top:10px"><button id="copyPgn" disabled>Скопировать PGN</button><button id="backHome" class="ghost">В Chess Mentor</button></div>
+  <p class="small" style="margin-top:12px">Белые — создатель комнаты, чёрные — приглашённый игрок. Ходы проверяются по правилам шахмат на стороне создателя комнаты.</p>
+ </div>
+</section>
+<div class="panel">
+ <h3 style="margin:0 0 7px">Как это работает</h3>
+ <p class="small">Шахматная партия передаётся напрямую между браузерами через WebRTC. Бесплатный PeerJS-сервис используется только для первоначального соединения. Отдельный платный сервер и регистрация не требуются.</p>
+ <p class="small">Для соединения обоим игрокам нужен интернет. В некоторых сетях с ограничениями NAT прямое соединение может не установиться. Не закрывай вкладку создателя комнаты во время партии.</p>
+</div>
+<div class="footer">Chess Mentor · Онлайн-режим · Без аккаунтов</div>
+</div>
+<script type="module">
+import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
+import Peer from "https://cdn.jsdelivr.net/npm/peerjs@1.5.5/+esm";
+const $=id=>document.getElementById(id);
+const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
+let peer=null,conn=null,role=null,roomId=null,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,playerName="",opponentName="",roomCreated=false;
+const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
+function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
+function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
+function pgn(){return game.pgn({maxWidth:80})}
+function render(){
+ const root=$("board");root.innerHTML="";
+ const board=game.board(),ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
+ ranks.forEach((rank,ri)=>files.forEach((file,ci)=>{
+  const square="abcdefgh"[file]+rank,piece=board[8-rank][file],btn=document.createElement("button");
+  btn.className="sq "+(((rank+file)%2===0)?"light":"dark");
+  if(selected===square)btn.classList.add("selected");if(targets.includes(square))btn.classList.add(piece?"capture":"legal");
+  if(ci===0){const c=document.createElement("span");c.textContent=rank;c.style.cssText="position:absolute;left:3px;top:1px;font-size:9px;color:#243128";btn.append(c)}
+  if(ri===7){const c=document.createElement("span");c.textContent="abcdefgh"[file];c.style.cssText="position:absolute;right:3px;bottom:1px;font-size:9px;color:#243128";btn.append(c)}
+  if(piece){const sp=document.createElement("span");sp.className="piece "+(piece.color==="w"?"white":"black");sp.textContent=glyph[piece.color][piece.type];btn.append(sp)}
+  btn.disabled=!connected||finished||!myTurn();btn.addEventListener("click",()=>squareClick(square));root.append(btn);
+ }));
+ const turn=game.turn()==="w"?"белых":"чёрных";
+ $("turnText").textContent=game.isCheckmate()?"Мат":game.isDraw()?"Ничья":"Ход "+turn+(game.isCheck()?" · Шах":"");
+ $("whiteName").textContent=role==="host"?(playerName||"Создатель комнаты"):(opponentName||"Создатель комнаты");
+ $("blackName").textContent=role==="guest"?(playerName||"Гость"):(opponentName||"Ожидание соперника");
+ $("whiteState").textContent=connected?"Подключён":"Создатель комнаты";
+ $("blackState").textContent=connected?"Подключён":"Ожидание";
+ $("roleText").textContent=role==="host"?"Ты играешь белыми":"Ты играешь чёрными";
+ const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\n":" "), ""):"Пока нет ходов.";
+ $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
+ if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.": "Партия завершена вничью.", "good")}
+}
+function myTurn(){return role==="host"?game.turn()==="w":game.turn()==="b"}
+function canPlay(){return connected&&!finished&&myTurn()}
+function send(obj){if(conn&&conn.open)conn.send(obj)}
+function snapshot(){return {type:"state",pgn:pgn(),white:role==="host"?(playerName||"Создатель комнаты"):(opponentName||"Создатель комнаты"),black:role==="guest"?(playerName||"Гость"):(opponentName||"Ожидание")}}
+function broadcast(){if(role==="host")send(snapshot())}
+function acceptState(data){
+ try{const next=new Chess();if(data.pgn)next.loadPgn(data.pgn);game=next;opponentName=role==="host"?data.black:data.white;connected=true;finished=game.isGameOver();selected=null;targets=[];$("gameArea").classList.remove("hidden");gameStatus("Партия синхронизирована.");render()}catch(e){gameStatus("Не удалось синхронизировать партию: "+e.message,"error")}
+}
+function attachConnection(c,isHost){
+ conn=c;
+ c.on("open",()=>{
+  connected=true;$("gameArea").classList.remove("hidden");status("Соперник подключён. Можно играть.","good");
+  if(isHost){broadcast()}else{send({type:"hello",name:playerName||"Гость"});}
+  render();
+ });
+ c.on("data",data=>{
+  if(!data||typeof data!=="object")return;
+  if(isHost&&data.type==="hello"){opponentName=String(data.name||"Гость").slice(0,24);broadcast();status("Подключился игрок: "+opponentName,"good");render();return}
+  if(isHost&&data.type==="move"){
+   if(!connected||finished||game.turn()!=="b")return;
+   try{const m=game.move(data.move);if(!m)return;broadcast();gameStatus("Соперник сыграл "+m.san+".");render();}catch(e){send(snapshot())}
+   return;
+  }
+  if(isHost&&data.type==="resign"){finished=true;gameStatus("Соперник сдался. Ты победил.","good");send({type:"ended",reason:"Соперник сдался."});render();return}
+  if(isHost&&data.type==="restart"){game=new Chess();finished=false;broadcast();render();gameStatus("Началась новая партия.");return}
+  if(!isHost&&data.type==="state"){acceptState(data);return}
+  if(!isHost&&data.type==="ended"){finished=true;gameStatus(data.reason||"Партия завершена.");render();return}
+  if(!isHost&&data.type==="restart"){game=new Chess();finished=false;render();return}
+ });
+ c.on("close",()=>{connected=false;status("Соединение с соперником потеряно. Создатель комнаты может отправить новую ссылку.","error");gameStatus("Нет соединения.");render()});
+ c.on("error",e=>status("Ошибка соединения: "+e.message,"error"));
+}
+function startHost(){
+ if(peer){peer.destroy();peer=null}role="host";roomCreated=true;playerName=$("playerName").value.trim();game=new Chess();finished=false;connected=false;status("Создаём комнату…");
+ peer=new Peer(undefined,{debug:1});peer.on("open",id=>{
+  roomId=id;const url=new URL(location.href);url.searchParams.set("room",id);$("inviteLink").value=url.toString();$("inviteArea").classList.remove("hidden");status("Комната готова. Отправь ссылку другу и дождись подключения.");
+ });
+ peer.on("connection",c=>{
+  if(conn&&conn.open){c.close();return}
+  attachConnection(c,true);
+ });
+ peer.on("error",e=>status("Не удалось создать комнату: "+e.message,"error"));
+}
+function joinRoom(id){
+ role="guest";roomId=id;playerName=$("playerName").value.trim();status("Подключаемся к комнате…");$("gameArea").classList.remove("hidden");
+ peer=new Peer(undefined,{debug:1});
+ peer.on("open",()=>{conn=peer.connect(id,{reliable:true});attachConnection(conn,false)});
+ peer.on("error",e=>status("Не удалось подключиться: "+e.message+". Проверь ссылку и попробуй ещё раз.","error"));
+}
+function squareClick(square){
+ if(!canPlay())return;
+ if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){
+  try{const promotion=move.promotion?($("promotion").value||"q"):undefined;const payload={from:selected,to:square};if(promotion)payload.promotion=promotion;
+   if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];broadcast();gameStatus("Ты сыграл "+played.san+".");render()}
+   else{send({type:"move",move:payload});selected=null;targets=[];gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
+  }catch(e){gameStatus("Недопустимый ход: "+e.message,"error")}return;
+ }}
+ const piece=game.get(square);if(piece&&piece.color===game.turn()&&((role==="host"&&piece.color==="w")||(role==="guest"&&piece.color==="b"))){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
+}
+$("createRoom").addEventListener("click",startHost);
+$("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
+$("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
+$("resign").addEventListener("click",()=>{if(!canPlay())return;if(!confirm("Сдаться?"))return;finished=true;if(role==="host"){broadcast();gameStatus("Ты сдался.")}else{send({type:"resign"});gameStatus("Ты сдался.")}render()});
+$("newGame").addEventListener("click",()=>{if(role!=="host"||!conn||!conn.open)return;game=new Chess();finished=false;send({type:"restart"});broadcast();gameStatus("Началась новая партия.");render()});
+$("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
+$("backHome").addEventListener("click",()=>location.href="./");
+if(invitedRoom){$("createRoom").classList.add("hidden");$("gameArea").classList.remove("hidden");joinRoom(invitedRoom)}else{role="host";$("roleText").textContent="Создай комнату, чтобы играть белыми"}
+$("newGame").classList.add("hidden");
+</script>
+</body>
+</html>
