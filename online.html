@@ -57,6 +57,43 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
  </div>
 </section>
 <div class="panel">
+ <h3 style="margin:0 0 7px">Первоначальная настройка Firebase</h3>
+ <p class="small">Чтобы онлайн-игра заработала, владелец сайта должен один раз создать Firebase-проект и добавить веб-конфигурацию в эту страницу.</p>
+ <ol class="small">
+  <li>Открой <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console</a> и создай проект.</li>
+  <li>В настройках проекта добавь веб-приложение (значок <b>&lt;/&gt;</b>) и скопируй объект <code>firebaseConfig</code>.</li>
+  <li>В разделе <b>Authentication → Sign-in method</b> включи <b>Anonymous</b>.</li>
+  <li>В разделе <b>Realtime Database</b> создай базу данных и скопируй её URL целиком.</li>
+  <li>В <code>online.html</code> замени значения <code>YOUR_…</code> в объекте <code>firebaseConfig</code> на данные проекта. Поле <code>databaseURL</code> должно точно совпадать с URL базы.</li>
+  <li>В Realtime Database → Rules вставь правила ниже и нажми <b>Publish</b>.</li>
+ </ol>
+ <p class="small"><b>Правила Realtime Database:</b></p>
+ <pre class="moves" style="white-space:pre-wrap">{
+  "rules": {
+    "rooms": {
+      "$room": {
+        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
+        "guestUid": {
+          ".read": "auth != null && (!data.exists() || data.val() === auth.uid || root.child('rooms').child($room).child('hostUid').val() === auth.uid)",
+          ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
+        },
+        "state": {
+          ".read": "auth != null && (root.child('rooms').child($room).child('hostUid').val() === auth.uid || root.child('rooms').child($room).child('guestUid').val() === auth.uid)",
+          ".write": "auth != null && root.child('rooms').child($room).child('hostUid').val() === auth.uid"
+        },
+        "moves": {
+          ".read": "auth != null && root.child('rooms').child($room).child('hostUid').val() === auth.uid",
+          "$move": {
+            ".write": "auth != null && newData.child('from').val() === auth.uid && (root.child('rooms').child($room).child('guestUid').val() === auth.uid || root.child('rooms').child($room).child('hostUid').val() === auth.uid)"
+          }
+        }
+      }
+    }
+  }
+}</pre>
+ <p class="small">Не включай открытые правила <code>".read": true</code> или <code>".write": true</code>. Веб-конфигурация предназначена для клиентского кода; доступ к комнатам ограничивают правила базы.</p>
+</div>
+<div class="panel">
  <h3 style="margin:0 0 7px">Как это работает</h3>
  <p class="small">Firebase Realtime Database используется для синхронизации ходов в реальном времени. Отдельный сервер и регистрация игроков не требуются; вход выполняется анонимно.</p>
  <p class="small">Для соединения обоим игрокам нужен интернет. Для работы достаточно доступа к Firebase; прямое P2P-соединение и PeerJS не используются. Не закрывай вкладку создателя комнаты во время партии.</p>
@@ -109,7 +146,7 @@ function render(){
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
  if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good")}
 }
-function syncState(){return {pgn:pgn(),white:playerName||"Создатель комнаты",black:opponentName||"Гость",updatedAt:Date.now(),ended:game.isGameOver()}}
+function syncState(){return {pgn:pgn(),white:playerName||"Создатель комнаты",black:opponentName||"Гость",updatedAt:Date.now(),ended:finished||game.isGameOver()}}
 async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
 async function initFirebase(){
  if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
@@ -132,7 +169,7 @@ function listenToRoom(){
     if(action.type==="move"&&!finished&&game.turn()==="b"){
      const played=game.move(action.move);if(played){gameStatus("Соперник сыграл "+played.san+".");await publishState();render()}
     }else if(action.type==="resign"&&!finished){finished=true;gameStatus("Соперник сдался. Ты победил.","good");await publishState();$("newGame").classList.remove("hidden");render()}
-   }catch(e){gameStatus("Ход соперника не принят: "+e.message,"error")}
+   }catch(e){gameStatus("Ход соперника не принят: "+e.message,"error");await publishState()}
    finally{await remove(snap.ref)}
   });
  }
@@ -152,8 +189,8 @@ async function joinRoom(id){
   $("createRoom").classList.add("hidden");status("Подключаемся к комнате…");await initFirebase();role="guest";roomId=id;playerName=$("playerName").value.trim();roomRef=ref(db,"rooms/"+roomId);
   const claim=await runTransaction(ref(db,"rooms/"+roomId+"/guestUid"),current=>current===null?user.uid:current);
   if(!claim.committed||claim.snapshot.val()!==user.uid)throw new Error("В этой комнате уже есть второй игрок или ссылка неверна.");
-  const roomSnap=await get(roomRef);if(!roomSnap.exists())throw new Error("Комната не найдена. Проверь ссылку.");
-  opponentName=roomSnap.val().state?.white||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");status("Ты подключился. Игра начнётся после синхронизации.","good");listenToRoom();render();
+  const stateSnap=await get(ref(db,"rooms/"+roomId+"/state"));if(!stateSnap.exists())throw new Error("Комната не найдена. Проверь ссылку.");
+  opponentName=stateSnap.val().white||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");status("Ты подключился. Игра начнётся после синхронизации.","good");listenToRoom();render();
  }catch(e){console.error(e);status("Не удалось подключиться: "+e.message,"error")}
 }
 async function squareClick(square){
@@ -169,7 +206,7 @@ async function squareClick(square){
 $("createRoom").addEventListener("click",startHost);
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
-$("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){await publishState();gameStatus("Ты сдался.")}else{await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,at:Date.now()});gameStatus("Ты сдался.")}render()});
+$("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){await publishState();$("newGame").classList.remove("hidden");gameStatus("Ты сдался.")}else{await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,at:Date.now()});gameStatus("Ты сдался.")}render()});
 $("newGame").addEventListener("click",async()=>{if(role!=="host"||!connected)return;game=new Chess();finished=false;pendingMove=false;await publishState();gameStatus("Началась новая партия.");render()});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
