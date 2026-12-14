@@ -177,22 +177,34 @@ function squareClick(square){
 }
 
 function createEngine(){
-  if(engine)return Promise.resolve(engine);
+  if(engine&&engineReady)return Promise.resolve(engine);
   return new Promise((resolve,reject)=>{
     try{
-      const workerCode=`self.Module={locateFile:(path)=>"https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/"+path};importScripts("https://cdn.jsdelivr.net/npm/stockfish@17.1.0/src/stockfish-17.1-lite-single-03.js");`;
-      const blob=new Blob([workerCode],{type:"text/javascript"});engine=new Worker(URL.createObjectURL(blob));
-      const timeout=setTimeout(()=>reject(new Error("Stockfish не ответил. Проверь интернет или попробуй позже.")),25000);
-      engine.onmessage=e=>{const line=typeof e.data==="string"?e.data:String(e.data);if(line==="uciok"){engine.postMessage("setoption name MultiPV value 3");engine.postMessage("isready")}if(line==="readyok"){clearTimeout(timeout);engineReady=true;resolve(engine)}};
-      engine.onerror=()=>{clearTimeout(timeout);reject(new Error("Не удалось загрузить Stockfish из CDN."))};
+      // Single-threaded lite build: works on GitHub Pages without special server headers.
+      const base="https://cdn.jsdelivr.net/npm/stockfish@19.0.1/";
+      const workerCode=`self.Module={locateFile:(path)=>"${base}"+path};importScripts("${base}stockfish-19-lite-single.js");`;
+      const blob=new Blob([workerCode],{type:"text/javascript"});
+      engine=new Worker(URL.createObjectURL(blob));
+      let settled=false;
+      const timeout=setTimeout(()=>{if(!settled){settled=true;engine.terminate();engine=null;engineReady=false;reject(new Error("Stockfish не ответил при запуске. Проверь интернет и обнови страницу."))}},45000);
+      engine.onmessage=e=>{
+        const line=String(e.data||"");
+        if(line==="uciok"){
+          engine.postMessage("setoption name Threads value 1");
+          engine.postMessage("setoption name MultiPV value 2");
+          engine.postMessage("isready");
+        }
+        if(line==="readyok"&&!settled){settled=true;clearTimeout(timeout);engineReady=true;resolve(engine)}
+      };
+      engine.onerror=()=>{if(!settled){settled=true;clearTimeout(timeout);engine=null;engineReady=false;reject(new Error("Не удалось загрузить Stockfish с CDN. Проверь интернет или попробуй позже."))}};
       engine.postMessage("uci");
-    }catch(e){reject(e)}
+    }catch(e){engine=null;engineReady=false;reject(e)}
   });
 }
-function evaluateFen(fen,depth=11,multiPV=3){
+function evaluateFen(fen,depth=8,multiPV=2){
   return new Promise((resolve,reject)=>{
     const lines=new Map();let finished=false;
-    const timer=setTimeout(()=>{if(!finished){finished=true;engine.removeEventListener("message",handler);reject(new Error("Тайм-аут анализа"))}},60000);
+    const timer=setTimeout(()=>{if(!finished){finished=true;engine.removeEventListener("message",handler);engine.postMessage("stop");reject(new Error("Позиция анализируется слишком долго. Уже готовые ходы сохранены; попробуй анализировать короткую партию или повторить позже."))}},120000);
     const handler=e=>{
       const line=String(e.data||"");
       if(line.startsWith("info ")&&line.includes(" score ")){
@@ -209,16 +221,16 @@ function uciToSan(fen,uci){try{const c=new Chess(fen);const from=uci.slice(0,2),
 function classification(loss){if(loss<=25)return["best","Лучший / точный"];if(loss<=60)return["good","Хороший"];if(loss<=120)return["inaccuracy","Неточность"];if(loss<=250)return["mistake","Ошибка"];return["blunder","Грубая ошибка"]}
 async function runAnalysis(){
   if(!moves.length){setMessage("Сначала загрузи партию PGN.","warn");return}
-  $("analyzeBtn").disabled=true;analysis=[];$("analysisList").innerHTML="";
+  $("analyzeBtn").disabled=true;
   try{
-    setMessage("Загружаю Stockfish…");
-    await createEngine();setMessage("Stockfish готов. Анализирую позиции…");
-    const results=[];const depth=11;
-    for(let i=0;i<moves.length;i++){
+    setMessage("Подключаю Stockfish… первый запуск может занять до 45 секунд.");
+    await createEngine();setMessage("Движок готов. Начинаю облегчённый анализ для телефона…");
+    const results=analysis.slice();const depth=8;
+    for(let i=results.length;i<moves.length;i++){
       const before=i===0?startFen:moves[i-1].after, after=moves[i].after;
       const beforeTurn=new Chess(before).turn(),afterTurn=new Chess(after).turn();
-      setMessage(`Анализ хода ${Math.floor(i/2)+1}${moves[i].color==="w"?" белых":" чёрных"} · ${i+1}/${moves.length}`);
-      const pre=await evaluateFen(before,depth,3);
+      setMessage(`Анализ хода ${Math.floor(i/2)+1}${moves[i].color==="w"?" белых":" чёрных"} · ${i+1}/${moves.length}. Глубина ${depth}. Уже готово: ${results.length}.`);
+      const pre=await evaluateFen(before,depth,2);
       const post=await evaluateFen(after,depth,1);
       const preScore=pre.lines[0]?.score||null,postScore=post.lines[0]?.score||null;
       const preW=scoreWhite(preScore,beforeTurn),postW=scoreWhite(postScore,afterTurn);
@@ -226,15 +238,20 @@ async function runAnalysis(){
       const loss=Math.max(0,Math.round((preW-postW)*mover));
       const [kind,label]=classification(loss);
       const bestUci=pre.lines[0]?.pv?.[0]||pre.bestmove,bestSan=uciToSan(before,bestUci);
-      const alternatives=pre.lines.slice(0,3).map((ln,j)=>({uci:ln.pv[0],san:uciToSan(before,ln.pv[0]),score:ln.score,rank:j+1})).filter(x=>x.uci&&x.uci!=="(none)");
-      const item={ply:i+1,kind,label,loss,bestMove:bestUci,bestSan,alternatives,evalText:preScore?.mate!==undefined?`M${preScore.mate}`:`${(preW/100).toFixed(1)}`,note:`Лучший ход движка: ${bestSan}. Потеря оценки после хода: около ${loss} сантипешек.`,played:moves[i].san,color:moves[i].color};
+      const alternatives=pre.lines.slice(0,2).map((ln,j)=>({uci:ln.pv[0],san:uciToSan(before,ln.pv[0]),score:ln.score,rank:j+1})).filter(x=>x.uci&&x.uci!=="(none)");
+      const explanation=loss<=25
+        ? `Ход ${moves[i].san} практически не ухудшил позицию. Это хороший ориентир: сохраняй активность фигур и проверяй угрозы соперника.`
+        : `После ${moves[i].san} оценка позиции ухудшилась примерно на ${loss} cp. Stockfish предпочёл ${bestSan}. Сравни эти ходы: подумай, какую угрозу или возможность учитывает лучший вариант. По одной оценке нельзя достоверно назвать конкретную тактическую причину.`;
+      const lesson=loss>120?"Перед ходом проверь шахи, взятия и прямые угрозы соперника; затем убедись, что твоя фигура не остаётся под боем.":loss>60?"Сравни несколько кандидатных ходов и проверь, не становится ли какая-либо фигура слабой.":"Продолжай искать активные и безопасные ходы.";
+      const item={ply:i+1,kind,label,loss,bestMove:bestUci,bestSan,alternatives,evalText:preScore?.mate!==undefined?`M${preScore.mate}`:`${(preW/100).toFixed(1)}`,note:explanation,lesson,played:moves[i].san,color:moves[i].color};
       results.push(item);analysis=results.slice();renderAnalysis();
+      // Save progress after each move so a long mobile analysis can be resumed.
+      const savedList=readSaved();const saved=savedList.find(x=>x.id===activeGameId)||savedList.find(x=>x.pgn===$("pgnInput").value.trim());if(saved){saved.analysis=analysis;saved.playerColor=playerColor;writeSaved(savedList)}
     }
-    const list=readSaved();const saved=list.find(x=>x.id===activeGameId)||list.find(x=>x.pgn===document.getElementById("pgnInput").value.trim());if(saved){saved.analysis=analysis;saved.playerColor=playerColor;writeSaved(list)}
-    setMessage("Анализ завершён. Stockfish MultiPV 3, глубина "+depth+". Оценки приблизительные.","");$("analysisCount").textContent=analysis.length+" оценок";
-    const acc=col=>{const xs=analysis.filter(x=>x.color===col);if(!xs.length)return "—";return Math.max(0,Math.min(100,Math.round(xs.reduce((a,x)=>a+Math.max(0,100- Math.min(100,x.loss*0.45)),0)/xs.length)))+"%"};
-    $("whiteAccuracy").textContent=acc("w");$("blackAccuracy").textContent=acc("b");$("myAccuracy").textContent=acc(playerColor);
-  }catch(e){setMessage("Ошибка движка: "+e.message,"error")}
+    setMessage("Анализ завершён. Облегчённый Stockfish, глубина 8, до 2 вариантов. Оценки приблизительные.");
+    const acc=col=>{const xs=analysis.filter(x=>x.color===col);if(!xs.length)return "—";return Math.max(0,Math.min(100,Math.round(xs.reduce((a,x)=>a+Math.max(0,100-Math.min(100,x.loss*0.45)),0)/xs.length)))+"%"};
+    $("whiteAccuracy").textContent=acc("w");$("blackAccuracy").textContent=acc("b");$("myAccuracy").textContent=playerColor?acc(playerColor):"—";
+  }catch(e){setMessage("Ошибка анализа: "+e.message,"error")}
   finally{$("analyzeBtn").disabled=false}
 }
 function renderAnalysis(){
@@ -242,7 +259,7 @@ function renderAnalysis(){
   $("analysisList").innerHTML="";
   analysis.forEach(a=>{
     const div=document.createElement("div");div.className="analysis-item";
-    div.innerHTML=`<div class="row spread"><strong>${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} ${escapeHtml(a.played)} · ${a.color==="w"?"белые":"чёрные"}</strong><span class="tag ${a.kind}">${a.label}</span></div><div class="smalltxt">Лучше: <b>${escapeHtml(a.bestSan)}</b> · потеря ≈ ${a.loss} cp</div><div class="smalltxt">Варианты: ${(a.alternatives||[]).map(x=>escapeHtml(x.san)).join(" · ")}</div><div class="smalltxt" style="color:#9ed7ad">Нажми, чтобы перейти к позиции перед этим ходом.</div>`;
+    div.innerHTML=`<div class="row spread"><strong>${Math.ceil(a.ply/2)}${a.ply%2?".":"…"} ${escapeHtml(a.played)} · ${a.color==="w"?"белые":"чёрные"}</strong><span class="tag ${a.kind}">${a.label}</span></div><div class="smalltxt">Лучше: <b>${escapeHtml(a.bestSan)}</b> · потеря ≈ ${a.loss} cp</div><div class="smalltxt">Другой вариант: ${(a.alternatives||[]).map(x=>escapeHtml(x.san)).join(" · ")||"нет данных"}</div><div class="notice" style="margin-top:7px"><b>Почему так?</b><br>${escapeHtml(a.note||"")}<br><br><b>На что обратить внимание:</b><br>${escapeHtml(a.lesson||"")}</div><div class="smalltxt" style="margin-top:6px">Нажми, чтобы перейти к позиции перед этим ходом.</div>`;
     div.addEventListener("click",()=>{cursor=a.ply-1;training=null;renderAll()});$("analysisList").append(div);
   });
 }
