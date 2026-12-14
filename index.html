@@ -180,23 +180,41 @@ function createEngine(){
   if(engine&&engineReady)return Promise.resolve(engine);
   return new Promise((resolve,reject)=>{
     try{
-      // Stockfish JS and WASM are served from this site (same origin).
-      const wasmUrl="./stockfish-19-lite-single.wasm";
-      const workerUrl="./stockfish-worker.js#"+encodeURIComponent(wasmUrl);
+      // Use absolute same-origin URLs so GitHub Pages project paths are handled correctly.
+      const wasmUrl=new URL("./stockfish-19-lite-single.wasm",document.baseURI).href;
+      const workerUrl=new URL("./stockfish-worker.js",document.baseURI).href+"#"+encodeURIComponent(wasmUrl);
       engine=new Worker(workerUrl);
-      let settled=false;
-      const timeout=setTimeout(()=>{if(!settled){settled=true;engine.terminate();engine=null;engineReady=false;reject(new Error("Stockfish не ответил при запуске. Проверь интернет и обнови страницу."))}},45000);
+      let settled=false,uciSent=false;
+      const fail=message=>{
+        if(settled)return;
+        settled=true;clearTimeout(timeout);
+        try{engine?.terminate()}catch{}
+        engine=null;engineReady=false;reject(new Error(message));
+      };
+      const timeout=setTimeout(()=>fail("Stockfish не ответил при запуске. Проверь, что файлы движка доступны, и обнови страницу."),60000);
       engine.onmessage=e=>{
         const line=String(e.data||"");
+        if(line==="__worker_loaded"){
+          if(!uciSent){uciSent=true;engine.postMessage("uci")}
+          return;
+        }
+        if(line.startsWith("__worker_error:")){
+          fail("Ошибка загрузки Stockfish: "+line.slice(15));
+          return;
+        }
         if(line==="uciok"){
           engine.postMessage("setoption name Threads value 1");
           engine.postMessage("setoption name MultiPV value 2");
           engine.postMessage("isready");
         }
-        if(line==="readyok"&&!settled){settled=true;clearTimeout(timeout);engineReady=true;resolve(engine)}
+        if(line==="readyok"&&!settled){
+          settled=true;clearTimeout(timeout);engineReady=true;resolve(engine);
+        }
       };
-      engine.onerror=()=>{if(!settled){settled=true;clearTimeout(timeout);engine=null;engineReady=false;reject(new Error("Не удалось загрузить локальный Stockfish. Обнови страницу; если ошибка повторится, проверь, что файлы движка опубликованы на сайте."))}};
-      engine.postMessage("uci");
+      engine.onerror=e=>{
+        const detail=e?.message||"неизвестная ошибка Worker";
+        fail("Ошибка Worker Stockfish: "+detail);
+      };
     }catch(e){engine=null;engineReady=false;reject(e)}
   });
 }
