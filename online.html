@@ -22,22 +22,13 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 .piece-style-staunton .piece{font-family:"Georgia","Times New Roman",serif;font-weight:400}
 .piece-style-staunton .piece.white{color:#fffdf1;text-shadow:0 2px 1px #28231b,0 0 2px #28231b}
 .piece-style-staunton .piece.black{color:#25231f;text-shadow:0 1px 0 #e8dfcb}
-.piece-style-wood .piece{font-family:"Georgia","Times New Roman",serif;font-weight:700;transform:scale(.96)}
-.piece-style-wood .piece.white{background:linear-gradient(180deg,#fff3d4 5%,#c89b56 55%,#7d4c25 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #21170d)}
-.piece-style-wood .piece.black{background:linear-gradient(180deg,#a9794b 0%,#4c2b1d 55%,#170f0b 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #e5d2b4)}
-.piece-style-neon .piece{font-family:"Segoe UI Symbol","Arial Unicode MS",sans-serif;font-weight:400}
-.piece-style-neon .piece.white{color:#e8ffff;text-shadow:0 0 3px #fff,0 0 9px #35d9ff,0 0 18px #00aaff}
-.piece-style-neon .piece.black{color:#ffd9fb;text-shadow:0 0 3px #fff,0 0 9px #ff42d0,0 0 18px #b000ff}
-.piece-style-flat .piece{width:.86em;height:.86em;border-radius:50%;font-family:"Arial","Segoe UI Symbol",sans-serif;font-weight:700;font-size:.78em}
-.piece-style-flat .piece.white{background:#f8f7f1;color:#28313a;box-shadow:0 1px 2px #0007}
-.piece-style-flat .piece.black{background:#28313a;color:#f8f7f1;box-shadow:0 1px 2px #0008;border:1px solid #89939d}
 </style>
 </head>
 <body>
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">ОНЛАЙН-ПАРТИЯ</div></div></div>
- <nav class="online-nav"><label for="pieceStyleOnline">Фигуры</label><select id="pieceStyleOnline" class="field" aria-label="Дизайн фигур" style="width:auto;padding:7px 9px"><option value="staunton">Стаунтон</option><option value="wood">Дерево</option><option value="neon">Неон</option><option value="flat">Плоский</option></select><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
+ <nav class="online-nav"><span class="muted" style="font-size:11px">Классические фигуры</span><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
 </header>
 <section class="panel">
  <h2 style="margin:0 0 6px">Игра по ссылке</h2>
@@ -114,10 +105,7 @@ let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=
 let firebaseReady=null,savedGameIds=new Set();
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 const pieceStyleKey="chess-mentor-piece-style";
-function applyPieceStyle(style){const allowed=["staunton","wood","neon","flat"];const aliases={classic:"staunton",modern:"flat",bold:"neon",minimal:"flat"};const value=allowed.includes(style)?style:(aliases[style]||"staunton");document.body.classList.remove(...["staunton","wood","neon","flat","classic","modern","bold","minimal"].map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=$("pieceStyleOnline");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
-applyPieceStyle(localStorage.getItem(pieceStyleKey)||"classic");
-$("pieceStyleOnline").addEventListener("change",e=>applyPieceStyle(e.target.value));
-function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
+document.body.classList.remove("piece-style-wood","piece-style-neon","piece-style-flat","piece-style-modern","piece-style-bold","piece-style-minimal");document.body.classList.add("piece-style-staunton");localStorage.setItem(pieceStyleKey,"staunton");
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
 function pgn(){return game.pgn({maxWidth:80})}
 function myTurn(){return game.turn()===ownColor}
