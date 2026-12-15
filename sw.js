@@ -1,4 +1,4 @@
-const CACHE="chess-mentor-v17";
+const CACHE="chess-mentor-v18";
 const ASSETS=["./","./index.html","./online.html","./manifest.webmanifest","./icon.svg","./stockfish-worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
 
 self.addEventListener("install",event=>{
