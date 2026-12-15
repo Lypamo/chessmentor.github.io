@@ -1,5 +1,5 @@
-const CACHE="chess-mentor-v27";
-const ASSETS=["./","./index.html","./online.html","./profile.html","./global-chat-widget.js","./manifest.webmanifest","./icon.svg","./stockfish-worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
+const CACHE="chess-mentor-v28";
+const ASSETS=["./","./index.html","./online.html","./profile.html","./global-chat-widget.js","./settings-widget.js","./manifest.webmanifest","./icon.svg","./stockfish-worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
 
 self.addEventListener("install",event=>{
   self.skipWaiting();
