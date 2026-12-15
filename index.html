@@ -470,7 +470,7 @@ function finishFreeGame(resigned=false){
   if(resigned){result=freeBotSide==="w"?"0-1":"1-0";reason="Сдача";}
   else if(freeChess.isCheckmate()){result=freeChess.turn()==="w"?"0-1":"1-0";reason="Мат";}
   else if(freeChess.isDraw()){result="1/2-1/2";reason=freeChess.isStalemate()?"Пат":freeChess.isThreefoldRepetition()?"Троекратное повторение":freeChess.isInsufficientMaterial()?"Недостаточно материала":"Ничья";}
-  const white=freeBotSide==="w"?"Ты":"Stockfish",black=freeBotSide==="b"?"Ты":"Stockfish";
+  const white=freeBotSide==="w"?"Stockfish":"Ты",black=freeBotSide==="b"?"Stockfish":"Ты";
   freeChess.header("Event","Chess Mentor - Mentor Game");freeChess.header("White",white);freeChess.header("Black",black);freeChess.header("Result",result);freeChess.header("Termination",reason);
   freeGamePgn=freeChess.pgn({maxWidth:80});const id="mentor-"+Date.now();const list=readSaved();list.unshift({id,type:"mentor",pgn:freeGamePgn,title:white+" — "+black,meta:result+" · "+reason+" · Stockfish depth "+freeBotDepth,when:new Date().toLocaleString("ru-RU")});writeSaved(list.slice(0,100));
   $("freeFinishTitle").textContent=reason==="Сдача"?"Ты сдался":reason==="Мат"?"Партия завершилась матом":reason==="Ничья"||reason==="Пат"?"Партия завершилась вничью":"Партия завершена";
