@@ -87,7 +87,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransaction, push, remove, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransaction, push, remove, query, orderByChild, endAt, limitToFirst, limitToLast } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 // Firebase web config is public by design. Replace these placeholders with your project's Web App config.
 const firebaseConfig = {
@@ -104,6 +104,8 @@ const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
 let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b",hostRematchChoice=null,guestRematchChoice=null,rematchResolvedFor="",promotionFrom=null,promotionTo=null;
 let firebaseReady=null,savedGameIds=new Set(),roomChatUnsub=null,activeRoomChatGameId="";
+const ROOM_TTL_MS=24*60*60*1000;
+let roomCleanupStarted=false;
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 const pieceStyleKey="chess-mentor-piece-style";
 document.body.classList.remove("piece-style-wood","piece-style-neon","piece-style-flat","piece-style-modern","piece-style-bold","piece-style-minimal");document.body.classList.add("piece-style-staunton");localStorage.setItem(pieceStyleKey,"staunton");
@@ -142,11 +144,35 @@ function render(){
 }
 function syncState(){const hostName=playerName||"Создатель комнаты",guestName=opponentName||"Гость";return {pgn:pgn(),white:hostColor==="w"?hostName:guestName,black:hostColor==="b"?hostName:guestName,hostColor,gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason,rematch:{hostChoice:hostRematchChoice,guestChoice:guestRematchChoice}}}
 async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState());if(finished||game.isGameOver())await saveCompletedGame()}
+async function cleanupExpiredRooms(){
+ const cutoff=Date.now()-ROOM_TTL_MS;
+ while(true){
+  const expiredQuery=query(ref(db,"roomExpiry"),orderByChild("createdAt"),endAt(cutoff),limitToFirst(100));
+  const snapshot=await get(expiredQuery);
+  if(!snapshot.exists())break;
+  const updates={};
+  snapshot.forEach(child=>{
+   updates["rooms/"+child.key]=null;
+   updates["roomExpiry/"+child.key]=null;
+  });
+  const count=snapshot.numChildren();
+  if(!count)break;
+  await update(ref(db),updates);
+  if(count<100)break;
+ }
+}
 async function initFirebase(){
  if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
- if(firebaseReady){await firebaseReady;return}
- firebaseReady=(async()=>{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);user=auth.currentUser||await new Promise((resolve,reject)=>{let first=true;const stop=onAuthStateChanged(auth,async current=>{if(!first)return;first=false;stop();if(current)resolve(current);else{try{resolve((await signInAnonymously(auth)).user)}catch(e){reject(e)}}},reject)});const savedNickname=localStorage.getItem("chess-mentor-nickname")||"";const field=$("playerName");if(field&&!field.value&&savedNickname)field.value=savedNickname;playerName=(field?.value||savedNickname||"").trim().slice(0,24);})();
- try{await firebaseReady}catch(e){firebaseReady=null;throw e}
+ if(!firebaseReady){
+  firebaseReady=(async()=>{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);user=auth.currentUser||await new Promise((resolve,reject)=>{let first=true;const stop=onAuthStateChanged(auth,async current=>{if(!first)return;first=false;stop();if(current)resolve(current);else{try{resolve((await signInAnonymously(auth)).user)}catch(e){reject(e)}}},reject)});const savedNickname=localStorage.getItem("chess-mentor-nickname")||"";const field=$("playerName");if(field&&!field.value&&savedNickname)field.value=savedNickname;playerName=(field?.value||savedNickname||"").trim().slice(0,24);})();
+ }
+ try{
+  await firebaseReady;
+  if(!roomCleanupStarted){
+   roomCleanupStarted=true;
+   cleanupExpiredRooms().catch(error=>console.warn("Не удалось очистить старые комнаты:",error));
+  }
+ }catch(e){firebaseReady=null;throw e}
 }
 function gameResult(){if(game.isCheckmate())return game.turn()==="w"?"0-1":"1-0";if(game.isDraw())return "1/2-1/2";if(endReason==="host_resigned")return hostColor==="w"?"0-1":"1-0";if(endReason==="guest_resigned")return hostColor==="w"?"1-0":"0-1";return "*"}
 async function saveCompletedGame(){
@@ -240,7 +266,7 @@ async function startHost(){
   if(!configured){status("Онлайн-игра временно недоступна: Firebase не настроен.","error");return}
   $("createRoom").disabled=true;status("Подключаемся к Firebase…");await initFirebase();
   role="host";roomId="";playerName=$("playerName").value.trim().slice(0,24);localStorage.setItem("chess-mentor-nickname",playerName);hostColor=$("hostColor").value==="random"?(Math.random()<0.5?"w":"b"):$("hostColor").value;guestColor=hostColor==="w"?"b":"w";ownColor=hostColor;flipped=ownColor==="b";opponentName="Гость";game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;connected=false;
-  const hostName=playerName||"Создатель комнаты";for(let attempt=0;attempt<20;attempt++){const candidate=String(100000+Math.floor(Math.random()*900000));const candidateRef=ref(db,"rooms/"+candidate);try{await set(candidateRef,{hostUid:user.uid,createdAt:Date.now(),state:{pgn:"",white:hostColor==="w"?hostName:"Гость",black:hostColor==="b"?hostName:"Гость",hostColor,gameId,updatedAt:Date.now(),ended:false},moves:{}});roomId=candidate;roomRef=candidateRef;break}catch(e){if(e.code==="PERMISSION_DENIED"||/permission_denied/i.test(String(e.message)))continue;throw e}}if(!roomId)throw new Error("Не удалось создать комнату с уникальным кодом. Попробуй ещё раз.");
+  const hostName=playerName||"Создатель комнаты";for(let attempt=0;attempt<20;attempt++){const candidate=String(100000+Math.floor(Math.random()*900000));const candidateRef=ref(db,"rooms/"+candidate);const createdAt=Date.now();try{await set(candidateRef,{hostUid:user.uid,createdAt,state:{pgn:"",white:hostColor==="w"?hostName:"Гость",black:hostColor==="b"?hostName:"Гость",hostColor,gameId,updatedAt:Date.now(),ended:false},moves:{}});try{await set(ref(db,"roomExpiry/"+candidate),{createdAt})}catch(indexError){await remove(candidateRef).catch(()=>{});throw indexError}roomId=candidate;roomRef=candidateRef;break}catch(e){if(e.code==="PERMISSION_DENIED"||/permission_denied/i.test(String(e.message)))continue;throw e}}if(!roomId)throw new Error("Не удалось создать комнату с уникальным кодом. Попробуй ещё раз.");
   const url=new URL(location.href);url.searchParams.set("room",roomId);$("inviteLink").value=url.toString();$("roomCodeDisplay").textContent=roomId;$("inviteArea").classList.remove("hidden");$("gameArea").classList.remove("hidden");status("Комната создана. Отправь ссылку другу.","good");listenToRoom();render();
  }catch(e){console.error(e);status("Не удалось создать комнату: "+e.message,"error");$("createRoom").disabled=false}
 }
@@ -251,6 +277,16 @@ async function joinRoom(id){
   // Read only the host marker; room-wide reads are intentionally denied by the database rules.
   const hostSnap=await get(ref(db,"rooms/"+roomId+"/hostUid"));
   if(!hostSnap.exists())throw new Error("Эта комната удалена или больше не существует. Попроси создателя прислать новую ссылку.");
+  const createdAtSnap=await get(ref(db,"rooms/"+roomId+"/createdAt"));
+  if(createdAtSnap.exists()){
+   const roomCreatedAt=Number(createdAtSnap.val());
+   if(Number.isFinite(roomCreatedAt)&&roomCreatedAt<Date.now()-ROOM_TTL_MS){
+    await remove(ref(db,"rooms/"+roomId));
+    await remove(ref(db,"roomExpiry/"+roomId)).catch(()=>{});
+    throw new Error("Срок действия комнаты истёк (24 часа). Попроси создать новую.");
+   }
+   if(Number.isFinite(roomCreatedAt))await set(ref(db,"roomExpiry/"+roomId),{createdAt:roomCreatedAt}).catch(()=>{});
+  }
   const claim=await runTransaction(ref(db,"rooms/"+roomId+"/guestUid"),current=>current===null?user.uid:current);
   if(!claim.committed||claim.snapshot.val()!==user.uid)throw new Error("В этой комнате уже есть второй игрок или ссылка неверна.");
   const stateSnap=await get(ref(db,"rooms/"+roomId+"/state"));if(!stateSnap.exists())throw new Error("Комната удалена. Попроси создателя прислать новую ссылку.");
@@ -283,7 +319,7 @@ $("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm
 $("rematchWhite").addEventListener("click",()=>chooseRematchColor("w"));
 $("rematchBlack").addEventListener("click",()=>chooseRematchColor("b"));
 document.querySelectorAll("[data-promotion]").forEach(button=>button.addEventListener("click",async()=>{const piece=button.dataset.promotion,from=promotionFrom,to=promotionTo;$("promotionModal").classList.add("hidden");promotionFrom=null;promotionTo=null;if(from&&to)await executeMove(from,to,piece)}));
-$("deleteRoom").addEventListener("click",async()=>{if(role!=="host"||!roomId)return;if(!confirm("Удалить комнату, все партии и историю ходов из Firebase? Это действие нельзя отменить."))return;try{await remove(ref(db,"rooms/"+roomId));connected=false;$("gameArea").classList.add("hidden");$("inviteArea").classList.add("hidden");status("Комната и её история удалены из Firebase.","good")}catch(e){gameStatus("Не удалось удалить комнату: "+e.message,"error")}});
+$("deleteRoom").addEventListener("click",async()=>{if(role!=="host"||!roomId)return;if(!confirm("Удалить комнату, все партии и историю ходов из Firebase? Это действие нельзя отменить."))return;try{const expirySnap=await get(ref(db,"roomExpiry/"+roomId));if(expirySnap.exists()){const changes={};changes["rooms/"+roomId]=null;changes["roomExpiry/"+roomId]=null;await update(ref(db),changes)}else{await remove(ref(db,"rooms/"+roomId))}connected=false;$("gameArea").classList.add("hidden");$("inviteArea").classList.add("hidden");status("Комната и её история удалены из Firebase.","good")}catch(e){gameStatus("Не удалось удалить комнату: "+e.message,"error")}});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
 if(invitedRoom){$("createRoom").classList.add("hidden");$("hostColor").classList.add("hidden");$("joinRoom").classList.remove("hidden");$("gameArea").classList.remove("hidden");status("Введи свой ник и нажми «Подключиться».")}else{role="host";$("roleText").textContent="Выбери цвет и создай комнату"}
