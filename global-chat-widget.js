@@ -3,7 +3,7 @@ import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gsta
 import { getDatabase, ref, query, orderByChild, limitToLast, onChildAdded, push, set } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyCjGYElAvOoVOVbf7Wz1B95BSOp-AiId1s",
+  apiKey: "AIzaSyCjGYElAvOoVOVbfW7z1B95BSOp-AiId1s",
   authDomain: "chessmentor-abbc2.firebaseapp.com",
   databaseURL: "https://chessmentor-abbc2-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "chessmentor-abbc2",
