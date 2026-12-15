@@ -28,7 +28,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">ОНЛАЙН-ПАРТИЯ</div></div></div>
- <nav class="online-nav"><span class="muted" style="font-size:11px">Классические фигуры</span><a href="./chat.html">Общий чат</a><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
+ <nav class="online-nav"><span class="muted" style="font-size:11px">Классические фигуры</span><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
 </header>
 <section class="panel">
  <h2 style="margin:0 0 6px">Игра по ссылке</h2>
@@ -290,5 +290,6 @@ if(invitedRoom){$("createRoom").classList.add("hidden");$("hostColor").classList
 $("newGame").classList.add("hidden");
 if(!configured)status("Онлайн-игра временно недоступна: Firebase не настроен.","error");
 </script>
+<script type="module" src="./global-chat-widget.js"></script>
 </body>
 </html>
