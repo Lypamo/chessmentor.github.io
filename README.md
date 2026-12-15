@@ -1,145 +1,196 @@
-# Chess Mentor
+<div align="center">
 
-**Chess Mentor** — браузерное приложение для анализа шахматных партий, обучения на собственных ошибках и игры против Stockfish. Проект размещён на GitHub Pages и адаптирован для компьютеров и мобильных устройств.
+# ♟ Chess Mentor
 
-[Открыть приложение](https://lypamo.github.io/chessmentor.github.io/) · [Репозиторий GitHub](https://github.com/Lypamo/chessmentor.github.io)
+**A chess analysis and training web app powered by Stockfish.**  
+**Веб-приложение для анализа и тренировки шахмат с движком Stockfish.**
 
-![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-f1e05a) ![Chess](https://img.shields.io/badge/domain-chess-779556) ![Stockfish](https://img.shields.io/badge/engine-Stockfish-blue) ![PWA](https://img.shields.io/badge/PWA-supported-5a0fc8) ![GitHub Pages](https://img.shields.io/badge/host-GitHub%20Pages-222)
+[**Open app / Открыть приложение**](https://lypamo.github.io/chessmentor.github.io/) · [GitHub](https://github.com/Lypamo/chessmentor.github.io)
 
-**Теги проекта:** `chess` · `chess-analysis` · `stockfish` · `chess-training` · `javascript` · `pwa` · `github-pages`
+![JavaScript](https://img.shields.io/badge/JavaScript-ES6%2B-f1e05a?logo=javascript&logoColor=222)
+![Stockfish](https://img.shields.io/badge/Engine-Stockfish-779556)
+![Firebase](https://img.shields.io/badge/Online-Firebase-ffca28?logo=firebase&logoColor=222)
+![PWA](https://img.shields.io/badge/PWA-supported-5a0fc8)
+![GitHub Pages](https://img.shields.io/badge/Hosting-GitHub%20Pages-222?logo=github)
 
----
+[English](#english) · [Русский](#русский)
 
-## Возможности
-
-### 1. Импорт и разбор партий
-- Загрузка партии через вставку PGN.
-- Отображение имён игроков, результата и списка ходов.
-- Пошаговая навигация по партии: можно перейти к любому ходу и посмотреть позицию на доске.
-- В списке ходов визуально различаются ходы белых и чёрных.
-- Можно указать свой ник или вручную выбрать сторону.
-
-### 2. Анализ Stockfish
-- Анализ каждого полухода с помощью Stockfish 19 Lite.
-- Лучший ход движка, альтернативные продолжения и оценка позиции.
-- Приблизительная классификация ходов: блестящий, замечательный, лучший, отличный, хороший, теоретический, неточность, ошибка, упущенная победа и зевок.
-- Процент точности для белых и чёрных.
-- Пояснения к ошибкам и рекомендации, на что обратить внимание.
-- Стрелки на доске показывают сыгранный и рекомендуемый варианты.
-
-Анализ выполняется непосредственно в браузере. Скорость зависит от мощности устройства и выбранной глубины.
-
-### 3. Тренировка ошибок
-- После анализа можно выбрать неточность, ошибку или зевок из партии.
-- Приложение загружает позицию перед выбранным ходом.
-- Нужно самостоятельно найти лучший ход Stockfish.
-- Можно выбрать сохранённую партию из истории, чтобы продолжить тренировку на её ошибках.
-
-### 4. Свободная доска и игра против Stockfish
-- Полноценная легальная шахматная партия против движка или свободная игра за обе стороны.
-- Выбор стороны игрока и уровня сложности.
-- Отмена хода, переворот доски, сброс и завершение партии.
-- Загрузка произвольной позиции через FEN.
-- Анализ текущей позиции с оценкой Stockfish, лучшим продолжением и объяснением линии ходов.
-- Завершённые партии против бота сохраняются в истории и доступны для последующего разбора.
-
-Уровни сложности задают глубину поиска движка, а не гарантированный рейтинг Elo. Более высокая глубина обычно требует больше времени и ресурсов.
-
-### 5. Онлайн-игра по ссылке
-- Создание комнаты и приглашение соперника уникальной ссылкой.
-- Игра один на один без аккаунтов: создатель комнаты играет белыми, приглашённый — чёрными.
-- Синхронизация ходов и состояния партии в реальном времени через WebRTC.
-- Копирование PGN для последующего разбора во вкладке «Импорт».
-- Для онлайн-режима владелец сайта должен один раз создать Firebase-проект, включить анонимную авторизацию и Realtime Database, а затем добавить публичную веб-конфигурацию в `online.html`. Правила базы ограничивают доступ участниками комнаты.
-
-### 6. История партий
-- Импортированные PGN-партии сохраняются в локальном хранилище браузера.
-- Завершённые игры против Stockfish также можно сохранить и открыть позднее.
-- Сохранённые партии можно повторно загрузить для анализа и тренировки.
-
-**Важно:** данные хранятся на устройстве в конкретном браузере. Сейчас нет аккаунтов, облачной синхронизации или общего онлайн-хранилища партий. Очистка данных сайта в браузере может удалить локально сохранённую историю.
-
-### 7. Установка как PWA
-Приложение содержит манифест и Service Worker. Поддерживаемый браузер может предложить установить Chess Mentor на главный экран или рабочий стол. Это веб-приложение, а не отдельный подписанный APK.
+</div>
 
 ---
 
-## Последние обновления
+## Русский
 
-### 15 декабря 2026
-- **Онлайн-игра:** режим игры один на один по ссылке переведён с PeerJS на Firebase Realtime Database.
-- **Синхронизация:** ходы и состояние партии обновляются через Firebase; вход игроков анонимный, доступ к комнатам ограничен правилами базы.
+Chess Mentor — браузерное шахматное приложение для разбора партий, поиска ошибок, тренировки и игры против Stockfish. Работает на компьютерах и мобильных устройствах, не требует установки отдельной программы.
 
-### 14 декабря 2026
-- **Разбор партий:** добавлены проценты точности отдельно для белых и чёрных.
-- **Свободная доска:** добавлены текстовые пояснения к вариантам Stockfish с обозначением фигур, координат и смысла ходов.
-- **Тренировка:** добавлен выбор партии из сохранённой истории для тренировки на её ошибках.
-- **Список ходов:** ходы белых и чёрных получили отдельное визуальное оформление; текущий ход выделяется дополнительно.
-- **Документация:** README обновлён под актуальные возможности приложения.
+### Возможности
 
----
+- **Разбор PGN.** Импортируй партию, просматривай ходы и позиции, перемещайся по партии в удобном темпе.
+- **Анализ Stockfish.** Получай оценку позиции, лучшие продолжения и классификацию ходов — от хороших до ошибок и зевков.
+- **Точность игры.** Сравнивай приблизительную точность белых и чёрных и смотри, где оценка позиции изменилась сильнее всего.
+- **Тренировка ошибок.** Возвращайся к неточностям и ошибкам из своих партий и попробуй самостоятельно найти лучший ход.
+- **Игра против движка.** Выбирай сторону и уровень сложности, играй полноценные партии или используй свободную доску.
+- **Анализ позиции.** Загружай FEN и проверяй отдельные позиции с помощью Stockfish.
+- **Онлайн-игра.** Создавай комнату и приглашай соперника по ссылке. Ходы синхронизируются через Firebase Realtime Database.
+- **Анонимный профиль.** Для онлайн-режима используется Firebase Anonymous Authentication — без электронной почты и пароля. Можно задать никнейм.
+- **История партий.** Импортированные партии и игры против Stockfish сохраняются локально в браузере. Завершённые онлайн-партии сохраняются в анонимном профиле.
+- **PWA.** Приложение можно установить на поддерживаемое устройство через браузер.
 
-## Технологии
+### Онлайн-режим и приватность
 
-- **Интерфейс:** HTML, CSS и JavaScript без отдельного frontend-фреймворка.
-- **Шахматные правила и PGN:** [chess.js 1.4.0](https://github.com/jhlywa/chess.js), подключается через jsDelivr.
-- **Движок:** [Stockfish 19 Lite](https://stockfishchess.org/), однопоточная браузерная сборка.
-- **Выполнение движка:** Web Worker и WebAssembly.
-- **PWA:** Web App Manifest и Service Worker.
-- **Хранение:** Local Storage браузера.
-- **Хостинг:** GitHub Pages.
+Онлайн-игра использует Firebase Realtime Database и анонимную авторизацию. Отдельный игровой сервер, PeerJS и прямое P2P-соединение не используются.
 
-### Основные файлы
+- Для игры обоим участникам нужен доступ к интернету и Firebase.
+- Никнейм не требует указания настоящего имени или контактных данных.
+- Профиль и онлайн-история привязаны к анонимному Firebase ID.
+- Анонимный профиль сохраняется в текущем браузере. Очистка данных сайта или смена устройства может привести к потере доступа к нему.
+- Импортированные PGN и партии против Stockfish хранятся локально на устройстве; онлайн-партии — в Firebase.
+
+### Технологии
+
+| Часть | Технологии |
+|---|---|
+| Интерфейс | HTML, CSS, JavaScript |
+| Шахматная логика и PGN | [chess.js](https://github.com/jhlywa/chess.js) |
+| Шахматный движок | [Stockfish.js 19 Lite](https://github.com/nmrugg/stockfish.js/tree/v19.0.1) |
+| Выполнение движка | Web Worker, WebAssembly |
+| Онлайн-игра и профили | Firebase Authentication, Realtime Database |
+| Локальное хранение | Local Storage |
+| Установка | Web App Manifest, Service Worker |
+| Хостинг | GitHub Pages |
+
+### Запуск
+
+**В браузере:** [lypamo.github.io/chessmentor.github.io](https://lypamo.github.io/chessmentor.github.io/)
+
+**Локально:**
+
+```bash
+git clone https://github.com/Lypamo/chessmentor.github.io.git
+cd chessmentor.github.io
+```
+
+Затем открой проект через локальный HTTP-сервер, например VS Code Live Server. Для корректной работы Service Worker и PWA используй HTTPS или localhost.
+
+### Структура проекта
 
 | Файл | Назначение |
 |---|---|
-| `index.html` | Интерфейс, логика приложения, анализ и режимы игры |
-| `manifest.webmanifest` | Настройки установки PWA |
-| `sw.js` | Кэширование ресурсов приложения |
-| `icon.svg` | Иконка приложения |
-| `stockfish-worker.js` | Запуск движка в Web Worker |
+| `index.html` | Основное приложение: анализ, тренировка и игра против Stockfish |
+| `online.html` | Онлайн-комнаты и синхронизация партий |
+| `profile.html` | Анонимный профиль и история онлайн-партий |
+| `firebase_database_rules.json` | Правила безопасности Firebase Realtime Database |
+| `manifest.webmanifest` | Настройки PWA |
+| `sw.js` | Кэширование ресурсов |
+| `stockfish-worker.js` | Запуск шахматного движка |
 | `stockfish-19-lite-single.js` | JavaScript-сборка Stockfish |
-| `stockfish-19-lite-single.wasm` | WebAssembly-файл движка |
+| `stockfish-19-lite-single.wasm` | WebAssembly-сборка Stockfish |
+
+### Ограничения
+
+- Оценка точности и классификация ходов — расчёты Chess Mentor, они могут отличаться от показателей других шахматных платформ.
+- Объяснения ходов основаны на анализе движка и эвристиках приложения; они не заменяют полноценный шахматный комментарий.
+- Скорость анализа зависит от устройства и глубины поиска.
+- Локальная история хранится в браузере и может быть удалена при очистке данных сайта.
+- Анонимный профиль пока не имеет механизма восстановления или переноса между устройствами.
+
+### Лицензии
+
+- **Stockfish.js 19.0.1 Lite** — GPL-3.0. Текст лицензии: [licenses/Stockfish-GPL-3.0.txt](licenses/Stockfish-GPL-3.0.txt). Исходный проект: [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js/tree/v19.0.1).
+- **chess.js 1.4.0** — BSD-2-Clause. Текст лицензии: [licenses/chess.js-BSD-2-Clause.txt](licenses/chess.js-BSD-2-Clause.txt).
+- Дополнительная информация: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Лицензии сторонних компонентов не распространяются автоматически на собственный код Chess Mentor. Отдельная лицензия проекта пока не указана.
 
 ---
 
-## Запуск
+## English
 
-### Онлайн
-Открой [Chess Mentor на GitHub Pages](https://lypamo.github.io/chessmentor.github.io/).
+Chess Mentor is a browser-based chess application for reviewing games, finding mistakes, practising positions, and playing against Stockfish. It works on desktop and mobile devices without requiring a separate installation.
 
-### Локально
-1. Склонируй репозиторий:
-   ```bash
-   git clone https://github.com/Lypamo/chessmentor.github.io.git
-   ```
-2. Открой папку проекта через локальный HTTP-сервер или IDE с Live Server.
-3. Перейди по адресу локального сервера в браузере.
+### Features
 
-Для корректной работы Service Worker и PWA нужен безопасный контекст: HTTPS или localhost. Для загрузки chess.js с jsDelivr требуется интернет, если библиотека ещё не закэширована.
+- **PGN review.** Import a game, browse its moves, and revisit any position on the board.
+- **Stockfish analysis.** Get position evaluations, engine recommendations, and move classifications.
+- **Move accuracy.** Compare approximate accuracy for White and Black and identify critical moments.
+- **Mistake training.** Revisit inaccuracies and blunders from your games and try to find a better move yourself.
+- **Play against the engine.** Choose a side and difficulty, play a full game, or use the free board.
+- **Position analysis.** Load a FEN position and analyse it with Stockfish.
+- **Online games.** Create a room and invite an opponent using a link. Moves are synchronised through Firebase Realtime Database.
+- **Anonymous profile.** Online play uses Firebase Anonymous Authentication — no email address or password required. You can choose a nickname.
+- **Game history.** Imported games and games against Stockfish are stored locally in the browser. Completed online games are saved to the anonymous profile.
+- **PWA support.** Install the app on supported devices through your browser.
+
+### Online play & privacy
+
+Online games use Firebase Realtime Database and anonymous authentication. The app does not use a separate game server, PeerJS, or direct P2P connections.
+
+- Both players need an internet connection and access to Firebase.
+- A nickname is enough; no real name or contact details are required.
+- The profile and online game history are linked to an anonymous Firebase ID.
+- The anonymous profile is retained in the current browser. Clearing site data or switching devices may result in losing access to it.
+- Imported PGNs and games against Stockfish are stored locally; online games are stored in Firebase.
+
+### Tech stack
+
+| Area | Technology |
+|---|---|
+| Interface | HTML, CSS, JavaScript |
+| Chess logic and PGN | [chess.js](https://github.com/jhlywa/chess.js) |
+| Chess engine | [Stockfish.js 19 Lite](https://github.com/nmrugg/stockfish.js/tree/v19.0.1) |
+| Engine runtime | Web Worker, WebAssembly |
+| Online play and profiles | Firebase Authentication, Realtime Database |
+| Local storage | Browser Local Storage |
+| Installability | Web App Manifest, Service Worker |
+| Hosting | GitHub Pages |
+
+### Run locally
+
+**Live app:** [lypamo.github.io/chessmentor.github.io](https://lypamo.github.io/chessmentor.github.io/)
+
+**Clone the repository:**
+
+```bash
+git clone https://github.com/Lypamo/chessmentor.github.io.git
+cd chessmentor.github.io
+```
+
+Serve the project using a local HTTP server, such as VS Code Live Server. Service Worker and PWA features require HTTPS or localhost.
+
+### Project structure
+
+| File | Description |
+|---|---|
+| `index.html` | Main app: analysis, training, and Stockfish games |
+| `online.html` | Online rooms and game synchronisation |
+| `profile.html` | Anonymous profile and online game history |
+| `firebase_database_rules.json` | Firebase Realtime Database security rules |
+| `manifest.webmanifest` | PWA configuration |
+| `sw.js` | Resource caching |
+| `stockfish-worker.js` | Chess engine worker |
+| `stockfish-19-lite-single.js` | Stockfish JavaScript build |
+| `stockfish-19-lite-single.wasm` | Stockfish WebAssembly build |
+
+### Limitations
+
+- Accuracy scores and move classifications are Chess Mentor estimates and may differ from other chess platforms.
+- Move explanations are based on engine analysis and application heuristics; they are not a substitute for expert chess commentary.
+- Analysis speed depends on the device and search depth.
+- Local game history is stored in the browser and may be lost when site data is cleared.
+- Anonymous profiles do not yet support account recovery or transfer between devices.
+
+### Licenses
+
+- **Stockfish.js 19.0.1 Lite** — GPL-3.0. License text: [licenses/Stockfish-GPL-3.0.txt](licenses/Stockfish-GPL-3.0.txt). Upstream project: [nmrugg/stockfish.js](https://github.com/nmrugg/stockfish.js/tree/v19.0.1).
+- **chess.js 1.4.0** — BSD-2-Clause. License text: [licenses/chess.js-BSD-2-Clause.txt](licenses/chess.js-BSD-2-Clause.txt).
+- Additional notices: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Third-party licenses do not automatically apply to Chess Mentor's own code. The project does not currently specify a separate license for its original code.
 
 ---
 
-## Ограничения и примечания
+<div align="center">
 
-- Оценки ходов и процент точности — собственные приблизительные расчёты Chess Mentor. Они не используют закрытые формулы Chess.com и могут отличаться от оценок других платформ.
-- Теоретические ходы определяются по ограниченному набору дебютных последовательностей, а не по полной дебютной базе.
-- Текстовые объяснения формируются на основе вариантов Stockfish и эвристик приложения. Они помогают понять тактическую идею, но не заменяют полноценный шахматный комментарий и могут упускать стратегические нюансы.
-- Сила бота зависит от глубины поиска, браузера и устройства.
-- Сохранённые партии доступны только в том браузере и на том устройстве, где они были созданы, пока данные сайта не очищены.
-- Для загрузки chess.js используется внешний CDN jsDelivr.
-- Онлайн-игра использует Firebase Realtime Database. Для публикации сайта требуется однократная настройка Firebase и корректные правила безопасности базы.
+Made by [Lypamo](https://github.com/Lypamo)
 
----
-
-## Лицензии и сторонние компоненты
-
-- **Stockfish.js 19.0.1 Lite** — GPL-3.0. Текст лицензии: [licenses/Stockfish-GPL-3.0.txt](licenses/Stockfish-GPL-3.0.txt). Исходный проект: [nmrugg/stockfish.js v19.0.1](https://github.com/nmrugg/stockfish.js/tree/v19.0.1).
-- **chess.js 1.4.0** — BSD-2-Clause; библиотека загружается с jsDelivr. Текст лицензии: [licenses/chess.js-BSD-2-Clause.txt](licenses/chess.js-BSD-2-Clause.txt).
-- Подробности и сведения об атрибуции: [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
-
-Лицензии сторонних компонентов не означают, что весь исходный код Chess Mentor автоматически распространяется под этими лицензиями. Для собственного кода проекта отдельная лицензия пока не указана.
-
----
-
-**Автор проекта:** [Lypamo](https://github.com/Lypamo)
+</div>
