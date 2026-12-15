@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172331 0,#0e131a 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 .app{max-width:980px;margin:auto;padding:16px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#233b30;display:grid;place-items:center;font-size:27px;color:var(--green)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:10px;letter-spacing:1.2px}a{color:#a9d8b8}
 .panel{background:linear-gradient(180deg,#19222e,#151d27);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 12px 30px #0002}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);gap:14px;align-items:start}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #293441;border-radius:7px;overflow:hidden;box-shadow:0 12px 32px #0005}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:0;padding:0;font-size:clamp(25px,7vw,54px);line-height:1;cursor:pointer}.sq.light{background:#e8d8bd}.sq.dark{background:#78916f}.sq.selected{box-shadow:inset 0 0 0 4px #f4d35e}.sq.check{background:#d94b4b!important;box-shadow:inset 0 0 0 4px #ff7777}.sq.legal:after{content:"";width:25%;height:25%;border-radius:50%;background:#213d2d88}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #203a2b88;border-radius:50%}.piece.white{color:#fffdf4;text-shadow:1px 2px 2px #1a1a1a,-.5px -.5px #222}.piece.black{color:#20242a;text-shadow:0 1px 1px #fff8}
-button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--green2);border-color:#3b7653;color:#d9f7e3}button.ghost{background:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.muted,.small{color:var(--muted);font-size:12px}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.error{background:#3b2529;color:#ffb9b9}.notice.good{background:#1d3829;color:#c6ebd0}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f161f;color:var(--text)}.players{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}.player{padding:10px;border-radius:10px;min-width:0}.player.white{background:#e8e4dc;color:#20242a}.player.black{background:#252b34;color:#f1f3f5}.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{font-size:10px;opacity:.7}.moves{max-height:270px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:9px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--green2);border-color:#3b7653;color:#d9f7e3}button.ghost{background:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.muted,.small{color:var(--muted);font-size:12px}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.error{background:#3b2529;color:#ffb9b9}.notice.good{background:#1d3829;color:#c6ebd0}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f161f;color:var(--text)}.players{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}.player{padding:10px;border-radius:10px;min-width:0}.player.white{background:#e8e4dc;color:#20242a}.player.black{background:#252b34;color:#f1f3f5}.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{font-size:10px;opacity:.7}.moves{max-height:270px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:9px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.rematch{margin-top:12px;padding:13px;border:1px solid #526b59;border-radius:13px;background:#1a2a22}.promotion-backdrop{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:18px}.promotion-box{width:min(330px,100%);padding:18px;border:1px solid var(--line);border-radius:16px;background:#19222e;box-shadow:0 20px 60px #0009}.promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.promotion-options button{font-size:35px;padding:9px 3px}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
 @media(max-width:720px){.app{padding:12px 10px 30px}.layout{grid-template-columns:1fr}.panel{padding:12px}.sq{font-size:clamp(27px,10vw,50px)}}
 </style>
 </head>
@@ -43,7 +43,8 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
   </div>
   <div class="row spread" style="margin-bottom:10px"><strong id="turnText">Ожидание соперника</strong><span id="roleText" class="small"></span></div>
   <div id="board" class="board" aria-label="Шахматная доска"></div>
-  <div class="row" style="margin-top:8px"><label class="small" for="promotion">Превращение пешки:</label><select id="promotion" class="field" style="width:auto;padding:7px"><option value="q">Ферзь</option><option value="r">Ладья</option><option value="b">Слон</option><option value="n">Конь</option></select></div>
+  <div id="promotionModal" class="promotion-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="promotionTitle"><div class="promotion-box"><strong id="promotionTitle">Во что превратить пешку?</strong><div class="promotion-options"><button type="button" data-promotion="q" aria-label="Ферзь">♕</button><button type="button" data-promotion="r" aria-label="Ладья">♖</button><button type="button" data-promotion="b" aria-label="Слон">♗</button><button type="button" data-promotion="n" aria-label="Конь">♘</button></div><p class="small">Выбери фигуру для превращения.</p></div></div>
+  <div id="rematchPanel" class="rematch hidden"><strong>Новая партия</strong><p id="rematchInfo" class="small">Выбери цвет для следующей партии.</p><div class="row"><button id="rematchWhite">Играть белыми</button><button id="rematchBlack">Играть чёрными</button></div></div>
   <div class="row" style="margin-top:12px">
    <button id="flipBoard" class="ghost">↻ Перевернуть</button>
    <button id="resign" disabled>Сдаться</button>
@@ -56,7 +57,7 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
   <h3 style="margin:0 0 8px">Ходы партии</h3>
   <div id="moveList" class="moves">Пока нет ходов.</div>
   <div class="row" style="margin-top:10px"><button id="copyPgn" disabled>Скопировать PGN</button><button id="backHome" class="ghost">В Chess Mentor</button></div>
-  <p class="small" style="margin-top:12px">Перед созданием комнаты выбери цвет. Соперник автоматически получит противоположный. Ходы проверяются по правилам шахмат на стороне создателя комнаты.</p>
+  <p class="small" style="margin-top:12px">Перед каждой новой партией оба игрока выбирают желаемый цвет. Если выбор совпадёт, цвета распределятся случайно 50/50. Ходы проверяются по правилам шахмат на стороне создателя комнаты.</p>
  </div>
 </section>
 <div class="panel">
@@ -122,7 +123,7 @@ const firebaseConfig = {
 const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith("YOUR_"));
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
-let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b";
+let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b",hostRematchChoice=null,guestRematchChoice=null,rematchResolvedFor="",promotionFrom=null,promotionTo=null;
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
@@ -151,20 +152,42 @@ function render(){
  const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\n":" "), ""):"Пока нет ходов.";
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
  $("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId);
+ $("rematchPanel").classList.toggle("hidden",!finished||!connected);
+ renderRematch();
  if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId)}
 }
-function syncState(){const hostName=playerName||"Создатель комнаты",guestName=opponentName||"Гость";return {pgn:pgn(),white:hostColor==="w"?hostName:guestName,black:hostColor==="b"?hostName:guestName,hostColor,gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason}}
+function syncState(){const hostName=playerName||"Создатель комнаты",guestName=opponentName||"Гость";return {pgn:pgn(),white:hostColor==="w"?hostName:guestName,black:hostColor==="b"?hostName:guestName,hostColor,gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason,rematch:{hostChoice:hostRematchChoice,guestChoice:guestRematchChoice}}}
 async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
 async function initFirebase(){
  if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
  app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
  user=(await signInAnonymously(auth)).user;
 }
+function renderRematch(){
+ const panel=$("rematchPanel");if(!panel)return;
+ $("rematchWhite").classList.toggle("primary",role==="host"?hostRematchChoice==="w":guestRematchChoice==="w");
+ $("rematchBlack").classList.toggle("primary",role==="host"?hostRematchChoice==="b":guestRematchChoice==="b");
+ const ownChoice=role==="host"?hostRematchChoice:guestRematchChoice,otherChoice=role==="host"?guestRematchChoice:hostRematchChoice;
+ $("rematchInfo").textContent=ownChoice?(otherChoice?"Оба игрока выбрали цвет. Подготавливаем новую партию…":"Твой выбор сохранён. Ждём соперника…"):"Выбери цвет: белые или чёрные.";
+ $("rematchWhite").disabled=!!ownChoice;$("rematchBlack").disabled=!!ownChoice;
+}
+async function resolveRematch(){
+ if(role!=="host"||!finished||!hostRematchChoice||!guestRematchChoice||rematchResolvedFor===gameId)return;
+ const previousGameId=gameId;rematchResolvedFor=previousGameId;
+ hostColor=hostRematchChoice===guestRematchChoice?(Math.random()<0.5?"w":"b"):hostRematchChoice;
+ ownColor=hostColor;guestColor=hostColor==="w"?"b":"w";flipped=ownColor==="b";game=new Chess();gameId=crypto.randomUUID();finished=false;pendingMove=false;selected=null;targets=[];endReason="";hostRematchChoice=null;guestRematchChoice=null;
+ await publishState();gameStatus("Новая партия началась. Цвета распределены.","good");render();
+}
+async function chooseRematchColor(color){
+ if(!finished||!connected)return;
+ if(role==="host"){if(hostRematchChoice)return;hostRematchChoice=color;await publishState();renderRematch();await resolveRematch();}
+ else{if(guestRematchChoice)return;guestRematchChoice=color;renderRematch();await push(ref(db,"rooms/"+roomId+"/moves"),{type:"rematch_choice",color,from:user.uid,gameId,at:Date.now()});}
+}
 function listenToRoom(){
  onValue(ref(db,"rooms/"+roomId+"/state"),snap=>{
   if(role!=="guest")return;
   if(!snap.exists()){connected=false;finished=true;gameStatus("Создатель удалил комнату.");render();return;}
-  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=data.gameId||gameId;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
+  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
  });
  onValue(ref(db,"rooms/"+roomId+"/guestUid"),snap=>{
   if(role==="host"&&snap.exists()){opponentName="Соперник";connected=true;status("Соперник подключился. Можно играть.","good");render()}
@@ -176,6 +199,8 @@ function listenToRoom(){
    try{
     if(action.type==="profile"){
      opponentName=String(action.name||"Гость").trim().slice(0,24)||"Гость";connected=true;status("Соперник подключился: "+opponentName,"good");await publishState();render();return;
+    }else if(action.type==="rematch_choice"&&finished&&(action.color==="w"||action.color==="b")){
+     guestRematchChoice=action.color;await publishState();renderRematch();await resolveRematch();return;
     }else if(action.type==="move"&&!finished&&game.turn()===guestColor){
      const played=game.move(action.move);if(played){gameStatus("Соперник сыграл "+played.san+".");await publishState();render()}
     }else if(action.type==="resign"&&!finished){finished=true;endReason="guest_resigned";gameStatus("Соперник сдался. Ты победил.","good");await publishState();$("newGame").classList.remove("hidden");render();$("deleteRoom").classList.remove("hidden")}
@@ -206,13 +231,16 @@ async function joinRoom(id){
   const initialState=stateSnap.val();gameId=initialState.gameId||gameId;opponentName=(hostColor==="w"?initialState.white:initialState.black)||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");status("Ты подключился. Игра начнётся после синхронизации.","good");await push(ref(db,"rooms/"+roomId+"/moves"),{type:"profile",name:playerName||"Гость",from:user.uid,gameId,at:Date.now()});listenToRoom();render();
  }catch(e){console.error(e);status("Не удалось подключиться: "+e.message,"error")}
 }
+function openPromotion(from,to){promotionFrom=from;promotionTo=to;$("promotionModal").classList.remove("hidden")}
+async function executeMove(from,to,promotion){
+ try{const payload={from,to};if(promotion)payload.promotion=promotion;
+  if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];await publishState();gameStatus("Ты сыграл "+played.san+".");render()}
+  else{pendingMove=true;selected=null;targets=[];await push(ref(db,"rooms/"+roomId+"/moves"),{type:"move",move:payload,from:user.uid,gameId,at:Date.now()});gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
+ }catch(e){gameStatus("Не удалось отправить ход: "+e.message,"error");pendingMove=false;render()}
+}
 async function squareClick(square){
  if(!connected||finished||pendingMove||!myTurn())return;
- if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){
-  try{const promotion=move.promotion?($("promotion").value||"q"):undefined;const payload={from:selected,to:square};if(promotion)payload.promotion=promotion;
-   if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];await publishState();gameStatus("Ты сыграл "+played.san+".");render()}
-   else{pendingMove=true;selected=null;targets=[];await push(ref(db,"rooms/"+roomId+"/moves"),{type:"move",move:payload,from:user.uid,gameId,at:Date.now()});gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
-  }catch(e){gameStatus("Не удалось отправить ход: "+e.message,"error");pendingMove=false;render()}return;
+ if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){const from=selected;selected=null;targets=[];if(move.promotion){openPromotion(from,square);render();return}await executeMove(from,square);return;
  }}
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&piece.color===ownColor){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
 }
@@ -221,7 +249,9 @@ $("joinRoom").addEventListener("click",()=>joinRoom(invitedRoom));
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
 $("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){endReason="host_resigned";await publishState();$("newGame").classList.remove("hidden");gameStatus("Ты сдался.")}else{endReason="guest_resigned";await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,gameId,at:Date.now()});gameStatus("Ты сдался.")}render();if(role==="host")$("deleteRoom").classList.remove("hidden")});
-$("newGame").addEventListener("click",async()=>{if(role!=="host"||!connected)return;game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;await publishState();gameStatus("Началась новая партия.");render()});
+$("rematchWhite").addEventListener("click",()=>chooseRematchColor("w"));
+$("rematchBlack").addEventListener("click",()=>chooseRematchColor("b"));
+document.querySelectorAll("[data-promotion]").forEach(button=>button.addEventListener("click",async()=>{const piece=button.dataset.promotion,from=promotionFrom,to=promotionTo;$("promotionModal").classList.add("hidden");promotionFrom=null;promotionTo=null;if(from&&to)await executeMove(from,to,piece)}));
 $("deleteRoom").addEventListener("click",async()=>{if(role!=="host"||!roomId)return;if(!confirm("Удалить комнату, все партии и историю ходов из Firebase? Это действие нельзя отменить."))return;try{await remove(ref(db,"rooms/"+roomId));connected=false;$("gameArea").classList.add("hidden");$("inviteArea").classList.add("hidden");status("Комната и её история удалены из Firebase.","good")}catch(e){gameStatus("Не удалось удалить комнату: "+e.message,"error")}});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
