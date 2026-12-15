@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#172331 0,#0e131a 55%);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
 .app{max-width:980px;margin:auto;padding:16px 14px 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.brand{display:flex;gap:11px;align-items:center}.logo{width:44px;height:44px;border-radius:14px;background:#233b30;display:grid;place-items:center;font-size:27px;color:var(--green)}h1{font-size:20px;margin:0}.sub{color:var(--muted);font-size:10px;letter-spacing:1.2px}a{color:#a9d8b8}
 .panel{background:linear-gradient(180deg,#19222e,#151d27);border:1px solid var(--line);border-radius:18px;padding:15px;margin-bottom:13px;box-shadow:0 12px 30px #0002}.layout{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(270px,.92fr);gap:14px;align-items:start}.board{display:grid;grid-template-columns:repeat(8,1fr);aspect-ratio:1;border:5px solid #293441;border-radius:7px;overflow:hidden;box-shadow:0 12px 32px #0005}.sq{position:relative;display:grid;place-items:center;aspect-ratio:1;border:0;border-radius:0;padding:0;font-size:clamp(25px,7vw,54px);line-height:1;cursor:pointer}.sq.light{background:#e8d8bd}.sq.dark{background:#78916f}.sq.selected{box-shadow:inset 0 0 0 4px #f4d35e}.sq.last-move{background:#c9c35a!important}.sq.last-move.selected{box-shadow:inset 0 0 0 4px #f4d35e}.sq.check{background:#d94b4b!important;box-shadow:inset 0 0 0 4px #ff7777}.sq.legal:after{content:"";width:25%;height:25%;border-radius:50%;background:#213d2d88}.sq.capture:after{content:"";position:absolute;inset:5%;border:4px solid #203a2b88;border-radius:50%}.piece.white{color:#fffdf4;text-shadow:1px 2px 2px #1a1a1a,-.5px -.5px #222}.piece.black{color:#20242a;text-shadow:0 1px 1px #fff8}
-button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--green2);border-color:#3b7653;color:#d9f7e3}button.ghost{background:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.muted,.small{color:var(--muted);font-size:12px}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.error{background:#3b2529;color:#ffb9b9}.notice.good{background:#1d3829;color:#c6ebd0}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f161f;color:var(--text)}.players{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}.player{padding:10px;border-radius:10px;min-width:0}.player.white{background:#e8e4dc;color:#20242a}.player.black{background:#252b34;color:#f1f3f5}.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{font-size:10px;opacity:.7}.moves{max-height:270px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:9px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.hidden{display:none!important}.rematch{margin-top:12px;padding:13px;border:1px solid #526b59;border-radius:13px;background:#1a2a22}.promotion-backdrop{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:18px}.promotion-box{width:min(330px,100%);padding:18px;border:1px solid var(--line);border-radius:16px;background:#19222e;box-shadow:0 20px 60px #0009}.promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.promotion-options button{font-size:35px;padding:9px 3px}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
+button,input,select{font:inherit}button{border:1px solid var(--line);border-radius:12px;background:var(--panel2);color:var(--text);padding:10px 13px;cursor:pointer}button:disabled{opacity:.4;cursor:not-allowed}button.primary{background:var(--green2);border-color:#3b7653;color:#d9f7e3}button.ghost{background:transparent}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.grow{flex:1}.muted,.small{color:var(--muted);font-size:12px}.notice{padding:10px 12px;border-radius:12px;background:#202c39;color:#bdc9d6;font-size:12px}.notice.error{background:#3b2529;color:#ffb9b9}.notice.good{background:#1d3829;color:#c6ebd0}.field{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0f161f;color:var(--text)}.players{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:12px}.player{padding:10px;border-radius:10px;min-width:0}.player.white{background:#e8e4dc;color:#20242a}.player.black{background:#252b34;color:#f1f3f5}.player strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.player small{font-size:10px;opacity:.7}.moves{max-height:270px;overflow:auto;background:#0f161f;border:1px solid var(--line);border-radius:12px;padding:9px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.chat-panel{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}.chat-messages{height:220px;overflow:auto;overscroll-behavior:contain;background:#1b1a17;border:1px solid #3b3832;border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:8px}.chat-message{max-width:92%;align-self:flex-start;background:#302e29;border-radius:9px;padding:7px 10px;overflow-wrap:anywhere}.chat-message.own{align-self:flex-end;background:#35452c}.chat-meta{display:flex;gap:8px;color:#b5c29e;font-size:10px;margin-bottom:3px}.chat-text{font-size:13px;white-space:pre-wrap}.chat-form{display:flex;gap:7px;margin-top:8px}.chat-form input{min-width:0;flex:1}.chat-form button{white-space:nowrap}.hidden{display:none!important}.rematch{margin-top:12px;padding:13px;border:1px solid #526b59;border-radius:13px;background:#1a2a22}.promotion-backdrop{position:fixed;inset:0;z-index:20;background:#000a;display:grid;place-items:center;padding:18px}.promotion-box{width:min(330px,100%);padding:18px;border:1px solid var(--line);border-radius:16px;background:#19222e;box-shadow:0 20px 60px #0009}.promotion-options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}.promotion-options button{font-size:35px;padding:9px 3px}.footer{text-align:center;color:#718096;font-size:11px;padding:10px}
 @media(max-width:720px){.app{padding:12px 10px 30px}.layout{grid-template-columns:1fr}.panel{padding:12px}.sq{font-size:clamp(27px,10vw,50px)}}
 
 /* Lichess-inspired green theme */
@@ -28,7 +28,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">ОНЛАЙН-ПАРТИЯ</div></div></div>
- <nav class="online-nav"><span class="muted" style="font-size:11px">Классические фигуры</span><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
+ <nav class="online-nav"><span class="muted" style="font-size:11px">Классические фигуры</span><a href="./chat.html">Общий чат</a><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
 </header>
 <section class="panel">
  <h2 style="margin:0 0 6px">Игра по ссылке</h2>
@@ -73,6 +73,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
   <div id="moveList" class="moves">Пока нет ходов.</div>
   <div class="row" style="margin-top:10px"><button id="copyPgn" disabled>Скопировать PGN</button><button id="backHome" class="ghost">В Chess Mentor</button></div>
   <p class="small" style="margin-top:12px">Перед каждой новой партией оба игрока выбирают желаемый цвет. Если выбор совпадёт, цвета распределятся случайно 50/50. Ходы проверяются по правилам шахмат на стороне создателя комнаты.</p>
+  <section class="chat-panel"><div class="row spread" style="margin-bottom:8px"><h3 style="margin:0">Чат партии</h3><span class="small">Только участники комнаты</span></div><div id="roomChatMessages" class="chat-messages" aria-live="polite"><div class="muted">Чат станет доступен после подключения соперника.</div></div><form id="roomChatForm" class="chat-form"><input id="roomChatInput" class="field" maxlength="500" placeholder="Написать сообщение…" autocomplete="off" aria-label="Сообщение в чате партии"><button class="primary" type="submit">Отправить</button></form><div id="roomChatStatus" class="small" style="margin-top:6px">Сообщения видны только двум игрокам этой партии.</div></section>
  </div>
 </section>
 <div class="panel">
@@ -86,7 +87,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
 import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransaction, push, remove } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getDatabase, ref, set, get, update, onValue, onChildAdded, runTransaction, push, remove, query, orderByChild, limitToLast } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 // Firebase web config is public by design. Replace these placeholders with your project's Web App config.
 const firebaseConfig = {
@@ -102,7 +103,7 @@ const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
 let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b",hostRematchChoice=null,guestRematchChoice=null,rematchResolvedFor="",promotionFrom=null,promotionTo=null;
-let firebaseReady=null,savedGameIds=new Set();
+let firebaseReady=null,savedGameIds=new Set(),roomChatUnsub=null,activeRoomChatGameId="";
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 const pieceStyleKey="chess-mentor-piece-style";
 document.body.classList.remove("piece-style-wood","piece-style-neon","piece-style-flat","piece-style-modern","piece-style-bold","piece-style-minimal");document.body.classList.add("piece-style-staunton");localStorage.setItem(pieceStyleKey,"staunton");
@@ -166,21 +167,56 @@ async function resolveRematch(){
  const previousGameId=gameId;rematchResolvedFor=previousGameId;
  hostColor=hostRematchChoice===guestRematchChoice?(Math.random()<0.5?"w":"b"):hostRematchChoice;
  ownColor=hostColor;guestColor=hostColor==="w"?"b":"w";flipped=ownColor==="b";game=new Chess();gameId=crypto.randomUUID();finished=false;pendingMove=false;selected=null;targets=[];endReason="";hostRematchChoice=null;guestRematchChoice=null;
- await publishState();gameStatus("Новая партия началась. Цвета распределены.","good");render();
+ await publishState();startRoomChat();gameStatus("Новая партия началась. Цвета распределены.","good");render();
 }
 async function chooseRematchColor(color){
  if(!finished||!connected)return;
  if(role==="host"){if(hostRematchChoice)return;hostRematchChoice=color;await publishState();renderRematch();await resolveRematch();}
  else{if(guestRematchChoice)return;guestRematchChoice=color;renderRematch();await push(ref(db,"rooms/"+roomId+"/moves"),{type:"rematch_choice",color,from:user.uid,gameId,at:Date.now()});}
 }
+function appendChatMessage(root,message){
+ const item=document.createElement("div");item.className="chat-message"+(message.uid===user?.uid?" own":"");
+ const meta=document.createElement("div");meta.className="chat-meta";
+ const name=document.createElement("strong");name.textContent=String(message.name||"Игрок").slice(0,24);
+ const time=document.createElement("span");time.textContent=new Date(Number(message.at)||Date.now()).toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit"});
+ const body=document.createElement("div");body.className="chat-text";body.textContent=String(message.text||"").slice(0,500);
+ meta.append(name,time);item.append(meta,body);root.append(item);
+}
+function startRoomChat(){
+ if(!connected||!roomId||!gameId||!user||activeRoomChatGameId===gameId)return;
+ if(roomChatUnsub)roomChatUnsub();
+ activeRoomChatGameId=gameId;
+ const root=$("roomChatMessages");root.replaceChildren();
+ const empty=document.createElement("div");empty.className="muted";empty.textContent="Загружаем сообщения…";root.append(empty);
+ const messagesQuery=query(ref(db,"rooms/"+roomId+"/chat/"+gameId),orderByChild("at"),limitToLast(60));
+ roomChatUnsub=onChildAdded(messagesQuery,snap=>{
+  if(activeRoomChatGameId!==gameId)return;
+  const message=snap.val();if(!message||typeof message.text!=="string")return;
+  if(root.firstChild?.classList?.contains("muted"))root.replaceChildren();
+  appendChatMessage(root,message);root.scrollTop=root.scrollHeight;
+ },error=>{$("roomChatStatus").textContent="Не удалось загрузить чат: "+error.message});
+ $("roomChatStatus").textContent="Сообщения видны только двум игрокам этой партии.";
+}
+async function sendRoomChat(){
+ if(!connected||!roomId||!gameId||!user)return;
+ const input=$("roomChatInput"),textValue=input.value.trim().slice(0,500);if(!textValue)return;
+ const button=$("roomChatForm").querySelector("button");button.disabled=true;
+ try{
+  const name=(playerName||localStorage.getItem("chess-mentor-nickname")||"Игрок").trim().slice(0,24)||"Игрок";
+  const messageRef=push(ref(db,"rooms/"+roomId+"/chat/"+gameId));
+  await set(messageRef,{uid:user.uid,name,text:textValue,at:Date.now()});
+  input.value="";$("roomChatStatus").textContent="Сообщение отправлено.";
+ }catch(error){$("roomChatStatus").textContent="Не удалось отправить сообщение: "+error.message}
+ finally{button.disabled=false;input.focus()}
+}
 function listenToRoom(){
  onValue(ref(db,"rooms/"+roomId+"/state"),async snap=>{
   if(role!=="guest")return;
   if(!snap.exists()){connected=false;finished=true;gameStatus("Создатель удалил комнату.");render();return;}
-  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;endReason=data.result||"";hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render();if(data.ended)await saveCompletedGame()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
+  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;endReason=data.result||"";hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");startRoomChat();const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render();if(data.ended)await saveCompletedGame()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
  });
  onValue(ref(db,"rooms/"+roomId+"/guestUid"),snap=>{
-  if(role==="host"&&snap.exists()){opponentName="Соперник";connected=true;status("Соперник подключился. Можно играть.","good");render()}
+  if(role==="host"&&snap.exists()){opponentName="Соперник";connected=true;status("Соперник подключился. Можно играть.","good");startRoomChat();render()}
  });
  if(role==="host"&&!moveListenerReady){
   moveListenerReady=true;
@@ -188,7 +224,7 @@ function listenToRoom(){
    const action=snap.val();if(!action||action.gameId!==gameId)return;
    try{
     if(action.type==="profile"){
-     opponentName=String(action.name||"Гость").trim().slice(0,24)||"Гость";connected=true;status("Соперник подключился: "+opponentName,"good");await publishState();render();return;
+     opponentName=String(action.name||"Гость").trim().slice(0,24)||"Гость";connected=true;status("Соперник подключился: "+opponentName,"good");startRoomChat();await publishState();render();return;
     }else if(action.type==="rematch_choice"&&finished&&(action.color==="w"||action.color==="b")){
      guestRematchChoice=action.color;await publishState();renderRematch();await resolveRematch();return;
     }else if(action.type==="move"&&!finished&&game.turn()===guestColor){
@@ -218,7 +254,7 @@ async function joinRoom(id){
   const claim=await runTransaction(ref(db,"rooms/"+roomId+"/guestUid"),current=>current===null?user.uid:current);
   if(!claim.committed||claim.snapshot.val()!==user.uid)throw new Error("В этой комнате уже есть второй игрок или ссылка неверна.");
   const stateSnap=await get(ref(db,"rooms/"+roomId+"/state"));if(!stateSnap.exists())throw new Error("Комната удалена. Попроси создателя прислать новую ссылку.");
-  const initialState=stateSnap.val();gameId=initialState.gameId||gameId;opponentName=(hostColor==="w"?initialState.white:initialState.black)||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");status("Ты подключился. Игра начнётся после синхронизации.","good");await push(ref(db,"rooms/"+roomId+"/moves"),{type:"profile",name:playerName||"Гость",from:user.uid,gameId,at:Date.now()});listenToRoom();render();
+  const initialState=stateSnap.val();gameId=initialState.gameId||gameId;opponentName=(hostColor==="w"?initialState.white:initialState.black)||"Создатель комнаты";connected=true;$("gameArea").classList.remove("hidden");startRoomChat();status("Ты подключился. Игра начнётся после синхронизации.","good");await push(ref(db,"rooms/"+roomId+"/moves"),{type:"profile",name:playerName||"Гость",from:user.uid,gameId,at:Date.now()});listenToRoom();render();
  }catch(e){console.error(e);status("Не удалось подключиться: "+e.message,"error")}
 }
 function openPromotion(from,to){promotionFrom=from;promotionTo=to;$("promotionModal").classList.remove("hidden")}
@@ -235,6 +271,7 @@ async function squareClick(square){
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&piece.color===ownColor){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
 }
 $("playerName").addEventListener("change",()=>{playerName=$("playerName").value.trim().slice(0,24);localStorage.setItem("chess-mentor-nickname",playerName)});
+$("roomChatForm").addEventListener("submit",event=>{event.preventDefault();sendRoomChat()});
 $("createRoom").addEventListener("click",startHost);
 $("joinRoom").addEventListener("click",()=>joinRoom(invitedRoom));
 $("joinByCode").addEventListener("click",()=>{const code=$("roomCodeInput").value.trim();if(!/^\d{6}$/.test(code)){status("Введи корректный 6-значный код комнаты.","error");return}joinRoom(code)});
