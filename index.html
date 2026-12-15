@@ -49,13 +49,20 @@ input,textarea,select,.field,.player-name-input,.free-fen{background:#1b1a17!imp
 @media(max-width:850px){.app{padding:18px 16px 40px}.dashboard-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.dashboard-hero{padding:28px}.hero-board{max-width:190px}}
 @media(max-width:600px){.app{padding:12px 10px 30px}.top{padding-bottom:12px}.tabs{margin-bottom:16px;padding:4px}.tab{min-height:39px;padding:8px 11px;font-size:12px}.dashboard-hero{grid-template-columns:1fr;padding:23px 20px;min-height:0}.hero-copy h2{font-size:31px}.hero-board{display:none}.dashboard-grid{grid-template-columns:1fr 1fr;gap:8px}.dashboard-card{min-height:190px;padding:14px}.dashboard-card strong{font-size:14px}.dashboard-card>span:not(.card-icon):not(.card-kicker){font-size:11px}.dashboard-bottom{grid-template-columns:1fr}.section-heading .smalltxt{display:none}.panel{padding:14px}.layout,.free-layout{grid-template-columns:1fr}}
 @media(max-width:390px){.dashboard-grid{grid-template-columns:1fr}.dashboard-card{min-height:160px}}
+
+.header-tools{display:flex;align-items:center;gap:9px}.header-tools select{background:#24221f;color:#e8e6e3;border:1px solid #403d37;border-radius:7px;padding:8px 10px;font-size:12px}
+.piece-style-classic .piece{font-family:"Georgia","Times New Roman",serif;font-weight:400;text-shadow:1px 2px 2px #1119,-.5px -.5px #222}
+.piece-style-modern .piece{font-family:"Arial","Segoe UI Symbol",sans-serif;font-weight:400;text-shadow:none;filter:drop-shadow(0 1px 1px #0005)}
+.piece-style-bold .piece{font-family:"Segoe UI Symbol","Arial Unicode MS",sans-serif;font-weight:800;-webkit-text-stroke:.7px currentColor;text-shadow:0 1px 2px #0009}
+.piece-style-minimal .piece{font-family:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-weight:400;font-size:.88em;text-shadow:none;opacity:.88}
+@media(max-width:600px){.header-tools{gap:5px}.header-tools .smalltxt{display:none}.header-tools select{max-width:112px;padding:7px 5px;font-size:11px}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="top">
     <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">PERSONAL CHESS COACH</div></div></div>
-    <span class="pill">ANDROID · BETA</span>
+    <div class="header-tools"><label for="pieceStyle" class="smalltxt">Фигуры</label><select id="pieceStyle" aria-label="Дизайн фигур"><option value="classic">Классика</option><option value="modern">Современный</option><option value="bold">Контрастный</option><option value="minimal">Минимализм</option></select><span class="pill">ANDROID · BETA</span></div>
   </header>
   <nav class="tabs" aria-label="Основная навигация">
 <button class="tab active" data-tab="dashboard"><span class="nav-icon">⌂</span>Главная</button>
@@ -132,6 +139,11 @@ const $ = id => document.getElementById(id);
 let current = null, moves = [], startFen = new Chess().fen(), cursor = 0, flipped = false, analysis = [], engine = null, engineReady = false, selected = null, legalTargets = [], playerName = localStorage.getItem("chess-mentor-player-name")||"", playerColor = null, training = null, activeGameId = null, gameHeaders = {};
 let freeChess=new Chess(),freeSelected=null,freeLegal=[],freeFlipped=false,freeLastMove=null,freeBotSide="b",freeBotDepth=7,freeBotBusy=false,freeHint=null,freeGameToken=0,freePendingFen=null,freeGameFinished=false,freeGamePgn="",freeTraining=null,freeTrainingGameId=null;
 const pieceGlyph = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
+const pieceStyleKey="chess-mentor-piece-style";
+function applyPieceStyle(style){const allowed=["classic","modern","bold","minimal"];const value=allowed.includes(style)?style:"classic";document.body.classList.remove(...allowed.map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=document.getElementById("pieceStyle");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
+applyPieceStyle(localStorage.getItem(pieceStyleKey)||"classic");
+document.getElementById("pieceStyle").addEventListener("change",e=>applyPieceStyle(e.target.value));
+
 const files = "abcdefgh";
 const savedKey = "chess-mentor-games-v1";
 
