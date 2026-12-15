@@ -1,6 +1,6 @@
 import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 import { getAuth, onAuthStateChanged, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getDatabase, ref, query, orderByChild, limitToLast, onChildAdded, push, set } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+import { getDatabase, ref, query, orderByChild, endAt, limitToFirst, limitToLast, onChildAdded, get, remove, push, set } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyCjGYElAvOoVOVbfW7z1B95BSOp-AiId1s",
@@ -52,6 +52,20 @@ root.innerHTML = `
 const $ = selector => root.querySelector(selector);
 const launch = $(".launch"), panel = $(".panel"), messages = $(".messages"), input = $(".input"), sendButton = $(".send"), status = $(".status");
 function setStatus(message, error=false){status.textContent=message;status.style.color=error?"#ffaaaa":"#aaa69e"}
+const CHAT_TTL_MS=24*60*60*1000;
+async function cleanupExpiredMessages(){
+ const cutoff=Date.now()-CHAT_TTL_MS;
+ while(true){
+  const oldMessages=query(ref(database,"globalChat"),orderByChild("at"),endAt(cutoff),limitToFirst(100));
+  const snapshot=await get(oldMessages);
+  if(!snapshot.exists())break;
+  const removals=[];
+  snapshot.forEach(child=>removals.push(remove(child.ref)));
+  if(!removals.length)break;
+  await Promise.all(removals);
+  if(snapshot.numChildren()<100)break;
+ }
+}
 function openChat(open=true){panel.classList.toggle("open",open);launch.setAttribute("aria-expanded",String(open));if(open)input.focus()}
 launch.addEventListener("click",()=>openChat(!panel.classList.contains("open")));
 $(".close").addEventListener("click",()=>openChat(false));
@@ -74,6 +88,7 @@ async function start(){
    if(!user){try{await signInAnonymously(auth)}catch(error){setStatus("Ошибка авторизации: "+error.message,true)}return}
    if(currentUser?.uid===user.uid)return;
    currentUser=user;
+   try{await cleanupExpiredMessages()}catch(error){console.warn("Не удалось очистить старые сообщения общего чата:",error)}
    const nickname=localStorage.getItem("chess-mentor-nickname")||"Игрок";
    const messageQuery=query(ref(database,"globalChat"),orderByChild("at"),limitToLast(60));
    onChildAdded(messageQuery,snapshot=>{
