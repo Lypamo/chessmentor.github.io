@@ -153,8 +153,9 @@ function render(){
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
  $("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId);
  $("rematchPanel").classList.toggle("hidden",!finished||!connected);
+ $("newGame").classList.add("hidden");
  renderRematch();
- if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId)}
+ if(game.isGameOver()){finished=true;$("rematchPanel").classList.toggle("hidden",!connected);$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId)}
 }
 function syncState(){const hostName=playerName||"Создатель комнаты",guestName=opponentName||"Гость";return {pgn:pgn(),white:hostColor==="w"?hostName:guestName,black:hostColor==="b"?hostName:guestName,hostColor,gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason,rematch:{hostChoice:hostRematchChoice,guestChoice:guestRematchChoice}}}
 async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
