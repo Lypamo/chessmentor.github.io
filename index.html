@@ -74,7 +74,7 @@ input,textarea,select,.field,.player-name-input,.free-fen{background:#1b1a17!imp
 <button class="dashboard-card" data-tab="boardtab"><span class="card-icon">▦</span><strong>Свободная доска</strong><span>Исследуй позиции, играй с ботом и тренируйся на своих партиях.</span><span class="card-action">Открыть доску <b>→</b></span></button>
 <button class="dashboard-card" data-tab="library"><span class="card-icon">▤</span><strong>Мои партии</strong><span>Возвращайся к сохранённым партиям и прошлым разборам.</span><span class="card-action">Открыть библиотеку <b>→</b></span></button>
 <a class="dashboard-card online-card" href="./online.html"><span class="card-icon">♟</span><strong>Играть онлайн</strong><span>Создай комнату и сыграй с другом по ссылке.</span><span class="card-action">Перейти к игре <b>→</b></span></a>
-</div><div class="dashboard-bottom"><div class="dashboard-note"><span class="note-icon">✦</span><div><strong>Тренируйся осознанно</strong><p>После анализа возвращайся к ключевым моментам и отрабатывай лучшие продолжения.</p></div></div><div class="dashboard-note"><span class="note-icon">⌘</span><div><strong>Локально и приватно</strong><p>Сохранённые партии и имя игрока хранятся в браузере на этом устройстве.</p></div></div></div></section>  <section id="importtab" class="view">
+</div><div class="dashboard-bottom"><div class="dashboard-note"><span class="note-icon">✦</span><div><strong>Тренируйся осознанно</strong><p>После анализа возвращайся к ключевым моментам и отрабатывай лучшие продолжения.</p></div></div><div class="dashboard-note"><span class="note-icon">⌘</span><div><strong>Локально и приватно</strong><p>Сохранённые партии и имя игрока хранятся в браузере на этом устройстве.</p></div></div></div></section>  <section id="importtab" class="view hidden">
     <div class="panel">
       <h2>Импорт партии PGN</h2>
       <p class="smalltxt">Вставь партию из Chess.com или Lichess. Можно вставить заголовки и ходы целиком.</p>
@@ -140,7 +140,7 @@ function writeSaved(list){localStorage.setItem(savedKey,JSON.stringify(list));re
 function positionAt(n){const c=new Chess(startFen);for(let i=0;i<n;i++)c.move({from:moves[i].from,to:moves[i].to,promotion:moves[i].promotion||"q"});return c}
 function setMessage(text,kind=""){const el=$("engineStatus");el.textContent=text;el.className="notice "+kind}
 function setTab(tab){document.querySelectorAll(".tab[data-tab]").forEach(b=>b.classList.toggle("active",b.dataset.tab===tab));document.querySelectorAll(".view").forEach(v=>v.classList.toggle("hidden",v.id!==tab));if(tab==="boardtab"){renderFreeBoard();populateFreeTraining()}if(tab==="library")renderSaved()}
-document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
+document.querySelectorAll("[data-tab]").forEach(b=>b.addEventListener("click",()=>setTab(b.dataset.tab)));
 $("playerNameInput").value=playerName;$("playerNameInput").addEventListener("input",()=>{playerName=$("playerNameInput").value.trim();localStorage.setItem("chess-mentor-player-name",playerName)});
 $("playerWhite").onclick=()=>setPlayerColor("w");$("playerBlack").onclick=()=>setPlayerColor("b");
 $("pgnInput").addEventListener("input",()=>{$("charCount").textContent=$("pgnInput").value.length+" символов"});
