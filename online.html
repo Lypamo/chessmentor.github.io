@@ -144,7 +144,7 @@ async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncSta
 async function initFirebase(){
  if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
  if(firebaseReady){await firebaseReady;return}
- firebaseReady=(async()=>{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);user=auth.currentUser||await new Promise((resolve,reject)=>{let first=true;const stop=onAuthStateChanged(auth,async current=>{if(!first)return;first=false;stop();if(current)resolve(current);else{try{resolve((await signInAnonymously(auth)).user)}catch(e){reject(e)}}},reject)});playerName=localStorage.getItem("chess-mentor-nickname")||"";const field=$("playerName");if(field&&!field.value&&playerName)field.value=playerName;})();
+ firebaseReady=(async()=>{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);user=auth.currentUser||await new Promise((resolve,reject)=>{let first=true;const stop=onAuthStateChanged(auth,async current=>{if(!first)return;first=false;stop();if(current)resolve(current);else{try{resolve((await signInAnonymously(auth)).user)}catch(e){reject(e)}}},reject)});const savedNickname=localStorage.getItem("chess-mentor-nickname")||"";const field=$("playerName");if(field&&!field.value&&savedNickname)field.value=savedNickname;playerName=(field?.value||savedNickname||"").trim().slice(0,24);})();
  try{await firebaseReady}catch(e){firebaseReady=null;throw e}
 }
 function gameResult(){if(game.isCheckmate())return game.turn()==="w"?"0-1":"1-0";if(game.isDraw())return "1/2-1/2";if(endReason==="host_resigned")return hostColor==="w"?"0-1":"1-0";if(endReason==="guest_resigned")return hostColor==="w"?"1-0":"0-1";return "*"}
