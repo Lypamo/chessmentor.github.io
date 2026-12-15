@@ -174,7 +174,7 @@ async function chooseRematchColor(color){
  else{if(guestRematchChoice)return;guestRematchChoice=color;renderRematch();await push(ref(db,"rooms/"+roomId+"/moves"),{type:"rematch_choice",color,from:user.uid,gameId,at:Date.now()});}
 }
 function listenToRoom(){
- onValue(ref(db,"rooms/"+roomId+"/state"),snap=>{
+ onValue(ref(db,"rooms/"+roomId+"/state"),async snap=>{
   if(role!=="guest")return;
   if(!snap.exists()){connected=false;finished=true;gameStatus("Создатель удалил комнату.");render();return;}
   try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;endReason=data.result||"";hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render();if(data.ended)await saveCompletedGame()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
