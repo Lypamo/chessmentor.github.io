@@ -19,6 +19,15 @@
         },
         "hostUid": {
           ".read": "auth != null && (root.child('rooms').child($room).child('guestUid').val() == null || root.child('rooms').child($room).child('guestUid').val() === auth.uid || root.child('rooms').child($room).child('hostUid').val() === auth.uid)"
+        },
+        "chat": {
+          "$gameId": {
+            ".read": "auth != null && (root.child('rooms').child($room).child('hostUid').val() === auth.uid || root.child('rooms').child($room).child('guestUid').val() === auth.uid)",
+            "$messageId": {
+              ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid && (root.child('rooms').child($room).child('hostUid').val() === auth.uid || root.child('rooms').child($room).child('guestUid').val() === auth.uid)",
+              ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber()"
+            }
+          }
         }
       }
     },
@@ -31,6 +40,13 @@
             ".validate": "newData.hasChildren(['gameId','roomId','white','black','result','pgn','endedAt']) && newData.child('gameId').val() === $gameId && newData.child('pgn').isString() && newData.child('pgn').val().length <= 20000 && newData.child('result').isString() && newData.child('endedAt').isNumber()"
           }
         }
+      }
+    },
+    "globalChat": {
+      ".read": "auth != null",
+      "$messageId": {
+        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid",
+        ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber()"
       }
     }
   }
