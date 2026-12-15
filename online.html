@@ -108,11 +108,12 @@ const ROOM_TTL_MS=24*60*60*1000;
 let roomCleanupStarted=false;
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 const pieceStyleKey="chess-mentor-piece-style";
-document.body.classList.remove("piece-style-wood","piece-style-neon","piece-style-flat","piece-style-modern","piece-style-bold","piece-style-minimal");document.body.classList.add("piece-style-staunton");localStorage.setItem(pieceStyleKey,"staunton");
+
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
 function pgn(){return game.pgn({maxWidth:80})}
 function myTurn(){return game.turn()===ownColor}
 function render(){
+ const fenNow=game.fen();if(window.__cmOnlineLastFen&&window.__cmOnlineLastFen!==fenNow)window.ChessMentorSettings?.playStep();window.__cmOnlineLastFen=fenNow;
  const root=$("board");root.innerHTML="";
  const board=game.board(),ranks=flipped?[1,2,3,4,5,6,7,8]:[8,7,6,5,4,3,2,1],files=flipped?[7,6,5,4,3,2,1,0]:[0,1,2,3,4,5,6,7];
  ranks.forEach((rank,ri)=>files.forEach((file,ci)=>{
@@ -123,7 +124,7 @@ function render(){
   if(selected===square)btn.classList.add("selected");if(game.isCheck()&&piece&&piece.type==="k"&&piece.color===game.turn())btn.classList.add("check");if(targets.includes(square))btn.classList.add(piece?"capture":"legal");
   if(ci===0){const c=document.createElement("span");c.textContent=rank;c.style.cssText="position:absolute;left:3px;top:1px;font-size:9px;color:#243128";btn.append(c)}
   if(ri===7){const c=document.createElement("span");c.textContent="abcdefgh"[file];c.style.cssText="position:absolute;right:3px;bottom:1px;font-size:9px;color:#243128";btn.append(c)}
-  if(piece){const sp=document.createElement("span");sp.className="piece "+(piece.color==="w"?"white":"black");sp.textContent=glyph[piece.color][piece.type];btn.append(sp)}
+  if(piece){const sp=document.createElement("span");sp.className="piece "+(piece.color==="w"?"white":"black");sp.textContent=window.ChessMentorSettings?.getPiece(piece.color,piece.type)||glyph[piece.color][piece.type];btn.append(sp)}
   btn.disabled=!connected||finished||!myTurn()||pendingMove;btn.addEventListener("click",()=>squareClick(square));root.append(btn);
  }));
  const turn=game.turn()==="w"?"белых":"чёрных";
@@ -327,6 +328,6 @@ $("newGame").classList.add("hidden");
 if(configured)initFirebase().catch(error=>console.warn("Не удалось выполнить очистку старых комнат:",error));
 if(!configured)status("Онлайн-игра временно недоступна: Firebase не настроен.","error");
 </script>
-<script type="module" src="./global-chat-widget.js"></script>
+<script src="./settings-widget.js"></script>\n<script type="module" src="./global-chat-widget.js"></script>
 </body>
 </html>
