@@ -51,10 +51,19 @@ input,textarea,select,.field,.player-name-input,.free-fen{background:#1b1a17!imp
 @media(max-width:390px){.dashboard-grid{grid-template-columns:1fr}.dashboard-card{min-height:160px}}
 
 .header-tools{display:flex;align-items:center;gap:9px}.header-tools select{background:#24221f;color:#e8e6e3;border:1px solid #403d37;border-radius:7px;padding:8px 10px;font-size:12px}
-.piece-style-classic .piece{font-family:"Georgia","Times New Roman",serif;font-weight:400;text-shadow:1px 2px 2px #1119,-.5px -.5px #222}
-.piece-style-modern .piece{font-family:"Arial","Segoe UI Symbol",sans-serif;font-weight:400;text-shadow:none;filter:drop-shadow(0 1px 1px #0005)}
-.piece-style-bold .piece{font-family:"Segoe UI Symbol","Arial Unicode MS",sans-serif;font-weight:800;-webkit-text-stroke:.7px currentColor;text-shadow:0 1px 2px #0009}
-.piece-style-minimal .piece{font-family:"Noto Sans Symbols 2","Segoe UI Symbol",sans-serif;font-weight:400;font-size:.88em;text-shadow:none;opacity:.88}
+.piece{display:inline-grid;place-items:center;position:relative;z-index:1;line-height:1;user-select:none}
+.piece-style-staunton .piece{font-family:"Georgia","Times New Roman",serif;font-weight:400}
+.piece-style-staunton .piece.white{color:#fffdf1;text-shadow:0 2px 1px #28231b,0 0 2px #28231b}
+.piece-style-staunton .piece.black{color:#25231f;text-shadow:0 1px 0 #e8dfcb}
+.piece-style-wood .piece{font-family:"Georgia","Times New Roman",serif;font-weight:700;transform:scale(.96)}
+.piece-style-wood .piece.white{background:linear-gradient(180deg,#fff3d4 5%,#c89b56 55%,#7d4c25 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 2px 1px #21170d)}
+.piece-style-wood .piece.black{background:linear-gradient(180deg,#a9794b 0%,#4c2b1d 55%,#170f0b 100%);background-clip:text;-webkit-background-clip:text;-webkit-text-fill-color:transparent;filter:drop-shadow(0 1px 1px #e5d2b4)}
+.piece-style-neon .piece{font-family:"Segoe UI Symbol","Arial Unicode MS",sans-serif;font-weight:400}
+.piece-style-neon .piece.white{color:#e8ffff;text-shadow:0 0 3px #fff,0 0 9px #35d9ff,0 0 18px #00aaff}
+.piece-style-neon .piece.black{color:#ffd9fb;text-shadow:0 0 3px #fff,0 0 9px #ff42d0,0 0 18px #b000ff}
+.piece-style-flat .piece{width:.86em;height:.86em;border-radius:50%;font-family:"Arial","Segoe UI Symbol",sans-serif;font-weight:700;font-size:.78em}
+.piece-style-flat .piece.white{background:#f8f7f1;color:#28313a;box-shadow:0 1px 2px #0007}
+.piece-style-flat .piece.black{background:#28313a;color:#f8f7f1;box-shadow:0 1px 2px #0008;border:1px solid #89939d}
 @media(max-width:600px){.header-tools{gap:5px}.header-tools .smalltxt{display:none}.header-tools select{max-width:112px;padding:7px 5px;font-size:11px}}
 </style>
 </head>
@@ -62,7 +71,7 @@ input,textarea,select,.field,.player-name-input,.free-fen{background:#1b1a17!imp
 <div class="app">
   <header class="top">
     <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">PERSONAL CHESS COACH</div></div></div>
-    <div class="header-tools"><label for="pieceStyle" class="smalltxt">Фигуры</label><select id="pieceStyle" aria-label="Дизайн фигур"><option value="classic">Классика</option><option value="modern">Современный</option><option value="bold">Контрастный</option><option value="minimal">Минимализм</option></select><span class="pill">ANDROID · BETA</span></div>
+    <div class="header-tools"><label for="pieceStyle" class="smalltxt">Фигуры</label><select id="pieceStyle" aria-label="Дизайн фигур"><option value="staunton">Стаунтон</option><option value="wood">Дерево</option><option value="neon">Неон</option><option value="flat">Плоский</option></select><span class="pill">ANDROID · BETA</span></div>
   </header>
   <nav class="tabs" aria-label="Основная навигация">
 <button class="tab active" data-tab="dashboard"><span class="nav-icon">⌂</span>Главная</button>
@@ -140,7 +149,7 @@ let current = null, moves = [], startFen = new Chess().fen(), cursor = 0, flippe
 let freeChess=new Chess(),freeSelected=null,freeLegal=[],freeFlipped=false,freeLastMove=null,freeBotSide="b",freeBotDepth=7,freeBotBusy=false,freeHint=null,freeGameToken=0,freePendingFen=null,freeGameFinished=false,freeGamePgn="",freeTraining=null,freeTrainingGameId=null;
 const pieceGlyph = {w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟"}};
 const pieceStyleKey="chess-mentor-piece-style";
-function applyPieceStyle(style){const allowed=["classic","modern","bold","minimal"];const value=allowed.includes(style)?style:"classic";document.body.classList.remove(...allowed.map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=document.getElementById("pieceStyle");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
+function applyPieceStyle(style){const allowed=["staunton","wood","neon","flat"];const aliases={classic:"staunton",modern:"flat",bold:"neon",minimal:"flat"};const value=allowed.includes(style)?style:(aliases[style]||"staunton");document.body.classList.remove(...["staunton","wood","neon","flat","classic","modern","bold","minimal"].map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=document.getElementById("pieceStyle");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
 applyPieceStyle(localStorage.getItem(pieceStyleKey)||"classic");
 document.getElementById("pieceStyle").addEventListener("change",e=>applyPieceStyle(e.target.value));
 
