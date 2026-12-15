@@ -194,7 +194,7 @@ function listenToRoom(){
 }
 async function startHost(){
  try{
-  if(!configured){status("Сначала нужно настроить Firebase по инструкции ниже.","error");return}
+  if(!configured){status("Онлайн-игра временно недоступна: Firebase не настроен.","error");return}
   $("createRoom").disabled=true;status("Подключаемся к Firebase…");await initFirebase();
   role="host";roomId="";playerName=$("playerName").value.trim();hostColor=$("hostColor").value==="random"?(Math.random()<0.5?"w":"b"):$("hostColor").value;guestColor=hostColor==="w"?"b":"w";ownColor=hostColor;flipped=ownColor==="b";opponentName="Гость";game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;connected=false;
   const hostName=playerName||"Создатель комнаты";for(let attempt=0;attempt<20;attempt++){const candidate=String(100000+Math.floor(Math.random()*900000));const candidateRef=ref(db,"rooms/"+candidate);try{await set(candidateRef,{hostUid:user.uid,createdAt:Date.now(),state:{pgn:"",white:hostColor==="w"?hostName:"Гость",black:hostColor==="b"?hostName:"Гость",hostColor,gameId,updatedAt:Date.now(),ended:false},moves:{}});roomId=candidate;roomRef=candidateRef;break}catch(e){if(e.code==="PERMISSION_DENIED"||/permission_denied/i.test(String(e.message)))continue;throw e}}if(!roomId)throw new Error("Не удалось создать комнату с уникальным кодом. Попробуй ещё раз.");
