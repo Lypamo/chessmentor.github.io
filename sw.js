@@ -1,4 +1,4 @@
-const CACHE="chess-mentor-v25";
+const CACHE="chess-mentor-v26";
 const ASSETS=["./","./index.html","./online.html","./profile.html","./global-chat-widget.js","./manifest.webmanifest","./icon.svg","./stockfish-worker.js","./stockfish-19-lite-single.js","./stockfish-19-lite-single.wasm"];
 
 self.addEventListener("install",event=>{
@@ -22,7 +22,11 @@ self.addEventListener("fetch",event=>{
   if(url.origin!==location.origin)return;
 
   const isPage=request.mode==="navigate" || url.pathname.endsWith(".html") || url.pathname.endsWith("/");
-  if(isPage){
+  const isChatScript=url.pathname.endsWith("/global-chat-widget.js");
+
+  // Always try the current chat script first. This prevents an old Firebase
+  // configuration from remaining stuck in the service-worker cache.
+  if(isPage || isChatScript){
     event.respondWith((async()=>{
       try{
         const freshRequest=new Request(request,{cache:"no-store"});
