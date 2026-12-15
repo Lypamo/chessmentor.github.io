@@ -35,10 +35,10 @@ function playStep(){
 }
 const style=document.createElement("style");
 style.textContent=`
-#cm-settings-root{position:fixed;right:18px;bottom:18px;z-index:5000;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text,#eee)}
+#cm-settings-root{position:fixed;right:18px;top:18px;z-index:5000;font:13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:var(--text,#eee)}
 #cm-settings-toggle{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:#526f36;border:1px solid #789c52;color:white;font-size:22px;box-shadow:0 6px 22px #0006;padding:0;transition:transform .2s}
 #cm-settings-toggle:hover{transform:rotate(35deg)}
-#cm-settings-panel{position:absolute;right:0;bottom:58px;width:min(330px,calc(100vw - 28px));padding:16px;background:var(--panel,#24221f);color:var(--text,#eee);border:1px solid var(--line,#45413a);border-radius:14px;box-shadow:0 16px 55px #0009}
+#cm-settings-panel{position:absolute;right:0;top:58px;width:min(330px,calc(100vw - 28px));padding:16px;background:var(--panel,#24221f);color:var(--text,#eee);border:1px solid var(--line,#45413a);border-radius:14px;box-shadow:0 16px 55px #0009}
 #cm-settings-panel[hidden]{display:none}
 .cm-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:15px;font-weight:750}
 .cm-close{padding:3px 8px!important;font-size:18px!important;line-height:1}
@@ -84,7 +84,7 @@ body[data-cm-theme="plum"] .panel{background:#302331!important;border-color:#594
 body[data-cm-theme="plum"] .tabs,body[data-cm-theme="plum"] .move-list,body[data-cm-theme="plum"] textarea,body[data-cm-theme="plum"] input,body[data-cm-theme="plum"] select{background:#281d2c!important;border-color:#59455b!important;color:#f4eaf5!important}
 body[data-cm-theme="plum"] .tab.active{background:#654466!important;color:#fff0ff!important}
 body[data-cm-theme="plum"] .sq.light{background:#e9d8e4!important}body[data-cm-theme="plum"] .sq.dark{background:#987391!important}
-@media(max-width:600px){#cm-settings-root{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}#cm-settings-toggle{width:44px;height:44px}#cm-settings-panel{bottom:53px}}
+@media(max-width:600px){#cm-settings-root{right:12px;top:12px}#cm-settings-toggle{width:44px;height:44px}#cm-settings-panel{top:53px}}
 `;
 document.head.append(style);
 const root=document.createElement("div");root.id="cm-settings-root";
