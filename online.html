@@ -25,11 +25,11 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
 <div class="app">
 <header class="top">
  <div class="brand"><div class="logo">♞</div><div><h1>Chess Mentor</h1><div class="sub">ОНЛАЙН-ПАРТИЯ</div></div></div>
- <nav class="online-nav"><label for="pieceStyleOnline">Фигуры</label><select id="pieceStyleOnline" class="field" aria-label="Дизайн фигур" style="width:auto;padding:7px 9px"><option value="classic">Классика</option><option value="modern">Современный</option><option value="bold">Контрастный</option><option value="minimal">Минимализм</option></select><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
+ <nav class="online-nav"><label for="pieceStyleOnline">Фигуры</label><select id="pieceStyleOnline" class="field" aria-label="Дизайн фигур" style="width:auto;padding:7px 9px"><option value="classic">Классика</option><option value="modern">Современный</option><option value="bold">Контрастный</option><option value="minimal">Минимализм</option></select><a href="./profile.html">Мой профиль</a><a href="./">← Главная</a><span>ОНЛАЙН-ИГРА</span></nav>
 </header>
 <section class="panel">
  <h2 style="margin:0 0 6px">Игра по ссылке</h2>
- <p class="small">Создай комнату и отправь ссылку сопернику. Аккаунты не нужны: подключение и синхронизация ходов работают через Firebase.</p>
+ <p class="small">Создай комнату и отправь ссылку сопернику. Профиль создаётся автоматически анонимно, без почты и пароля.</p>
  <div class="row" style="margin:12px 0">
   <input id="playerName" class="field grow" maxlength="24" placeholder="Твоё имя (необязательно)">
   <select id="hostColor" class="field" style="width:auto;max-width:155px" aria-label="Выбор цвета"><option value="w">Играть белыми</option><option value="b">Играть чёрными</option><option value="random">Случайный цвет</option></select>
@@ -77,7 +77,7 @@ body{background:#171614;font-family:Inter,ui-sans-serif,system-ui,-apple-system,
  <p class="small">Firebase Realtime Database используется для синхронизации ходов в реальном времени. Отдельный сервер и регистрация игроков не требуются; вход выполняется анонимно.</p>
  <p class="small">Для соединения обоим игрокам нужен интернет. Для работы достаточно доступа к Firebase; прямое P2P-соединение и PeerJS не используются. Не закрывай вкладку создателя комнаты во время партии.</p>
 </div>
-<div class="footer">Chess Mentor · Онлайн-режим · Без аккаунтов</div>
+<div class="footer">Chess Mentor · Онлайн-режим · Анонимный профиль</div>
 </div>
 <script type="module">
 import { Chess } from "https://cdn.jsdelivr.net/npm/chess.js@1.4.0/+esm";
@@ -99,6 +99,7 @@ const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
 let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b",hostRematchChoice=null,guestRematchChoice=null,rematchResolvedFor="",promotionFrom=null,promotionTo=null;
+let firebaseReady=null,savedGameIds=new Set();
 const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
 const pieceStyleKey="chess-mentor-piece-style";
 function applyPieceStyle(style){const allowed=["classic","modern","bold","minimal"];const value=allowed.includes(style)?style:"classic";document.body.classList.remove(...allowed.map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=$("pieceStyleOnline");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
@@ -139,11 +140,18 @@ function render(){
  if(game.isGameOver()){finished=true;$("rematchPanel").classList.toggle("hidden",!connected);$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId)}
 }
 function syncState(){const hostName=playerName||"Создатель комнаты",guestName=opponentName||"Гость";return {pgn:pgn(),white:hostColor==="w"?hostName:guestName,black:hostColor==="b"?hostName:guestName,hostColor,gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason,rematch:{hostChoice:hostRematchChoice,guestChoice:guestRematchChoice}}}
-async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
+async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState());if(finished||game.isGameOver())await saveCompletedGame()}
 async function initFirebase(){
  if(!configured)throw new Error("Firebase ещё не настроен. Сначала подключи проект по инструкции ниже.");
- app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
- user=(await signInAnonymously(auth)).user;
+ if(firebaseReady){await firebaseReady;return}
+ firebaseReady=(async()=>{app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);user=auth.currentUser||(await signInAnonymously(auth)).user;playerName=localStorage.getItem("chess-mentor-nickname")||"";const field=$("playerName");if(field&&!field.value&&playerName)field.value=playerName;})();
+ try{await firebaseReady}catch(e){firebaseReady=null;throw e}
+}
+function gameResult(){if(game.isCheckmate())return game.turn()==="w"?"0-1":"1-0";if(game.isDraw())return "1/2-1/2";if(endReason==="host_resigned")return hostColor==="w"?"0-1":"1-0";if(endReason==="guest_resigned")return hostColor==="w"?"1-0":"0-1";return "*"}
+async function saveCompletedGame(){
+ if(!user||!roomId||!gameId||(!finished&&!game.isGameOver())||!pgn()||savedGameIds.has(gameId))return;
+ const id=gameId;savedGameIds.add(id);const nickname=(playerName||localStorage.getItem("chess-mentor-nickname")||"Игрок").trim().slice(0,24)||"Игрок";
+ try{const base="profiles/"+user.uid;await update(ref(db,base),{nickname,updatedAt:Date.now()});await set(ref(db,base+"/games/"+id),{gameId:id,roomId,white:hostColor==="w"?(role==="host"?nickname:(opponentName||"Соперник")):(role==="host"?(opponentName||"Соперник"):nickname),black:hostColor==="b"?(role==="host"?nickname:(opponentName||"Соперник")):(role==="host"?(opponentName||"Соперник"):nickname),result:gameResult(),pgn:pgn(),endedAt:Date.now(),reason:endReason||(game.isCheckmate()?"Мат":"Ничья")});}catch(e){savedGameIds.delete(id);console.warn("Не удалось сохранить партию в профиль:",e);gameStatus("Партия завершена, но история не сохранилась. Проверь правила Firebase.","error")}
 }
 function renderRematch(){
  const panel=$("rematchPanel");if(!panel)return;
@@ -169,7 +177,7 @@ function listenToRoom(){
  onValue(ref(db,"rooms/"+roomId+"/state"),snap=>{
   if(role!=="guest")return;
   if(!snap.exists()){connected=false;finished=true;gameStatus("Создатель удалил комнату.");render();return;}
-  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
+  try{const data=snap.val(),next=new Chess();if(data.pgn)next.loadPgn(data.pgn);const incomingGameId=data.gameId||gameId;if(incomingGameId!==gameId){guestRematchChoice=null;hostRematchChoice=null}hostColor=data.hostColor||"w";guestColor=hostColor==="w"?"b":"w";ownColor=guestColor;flipped=ownColor==="b";game=next;gameId=incomingGameId;hostRematchChoice=data.rematch?.hostChoice||null;guestRematchChoice=guestRematchChoice||data.rematch?.guestChoice||null;opponentName=(hostColor==="w"?data.white:data.black)||"Создатель комнаты";pendingMove=false;connected=true;finished=!!data.ended||game.isGameOver();$("gameArea").classList.remove("hidden");const resultMessage=data.result==="guest_resigned"?"Ты сдался. Партия завершена.":data.result==="host_resigned"?"Создатель комнаты сдался. Ты победил.":data.ended?"Партия завершена.":"Партия синхронизирована.";gameStatus(resultMessage,data.ended?"good":"");render();if(data.ended)await saveCompletedGame()}catch(e){gameStatus("Ошибка синхронизации: "+e.message,"error")}
  });
  onValue(ref(db,"rooms/"+roomId+"/guestUid"),snap=>{
   if(role==="host"&&snap.exists()){opponentName="Соперник";connected=true;status("Соперник подключился. Можно играть.","good");render()}
@@ -226,6 +234,7 @@ async function squareClick(square){
  }}
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&piece.color===ownColor){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
 }
+$("playerName").addEventListener("change",()=>{playerName=$("playerName").value.trim().slice(0,24);localStorage.setItem("chess-mentor-nickname",playerName)});
 $("createRoom").addEventListener("click",startHost);
 $("joinRoom").addEventListener("click",()=>joinRoom(invitedRoom));
 $("joinByCode").addEventListener("click",()=>{const code=$("roomCodeInput").value.trim();if(!/^\d{6}$/.test(code)){status("Введи корректный 6-значный код комнаты.","error");return}joinRoom(code)});
