@@ -197,9 +197,9 @@ async function joinRoom(id){
  try{
   if(!configured){status("Firebase ещё не настроен. Владелец сайта должен подключить проект.","error");return}
   $("createRoom").classList.add("hidden");$("hostColor").classList.add("hidden");status("Подключаемся к комнате…");await initFirebase();role="guest";roomId=id;playerName=$("playerName").value.trim();roomRef=ref(db,"rooms/"+roomId);
-  // Check that the room still exists before claiming the guest slot.
-  const roomSnap=await get(roomRef);
-  if(!roomSnap.exists()||!roomSnap.child("hostUid").exists()||!roomSnap.child("state").exists())throw new Error("Эта комната удалена или больше не существует. Попроси создателя прислать новую ссылку.");
+  // Read only the host marker; room-wide reads are intentionally denied by the database rules.
+  const hostSnap=await get(ref(db,"rooms/"+roomId+"/hostUid"));
+  if(!hostSnap.exists())throw new Error("Эта комната удалена или больше не существует. Попроси создателя прислать новую ссылку.");
   const claim=await runTransaction(ref(db,"rooms/"+roomId+"/guestUid"),current=>current===null?user.uid:current);
   if(!claim.committed||claim.snapshot.val()!==user.uid)throw new Error("В этой комнате уже есть второй игрок или ссылка неверна.");
   const stateSnap=await get(ref(db,"rooms/"+roomId+"/state"));if(!stateSnap.exists())throw new Error("Комната удалена. Попроси создателя прислать новую ссылку.");
