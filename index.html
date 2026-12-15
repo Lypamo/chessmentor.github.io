@@ -481,7 +481,17 @@ $("freeStopTraining").onclick=()=>{if(!freeTraining)return;freeTraining=null;fre
 
 $("analyzeBtn").onclick=runAnalysis;
 renderSaved();
-if("serviceWorker" in navigator && location.protocol.startsWith("http"))navigator.serviceWorker.register("./sw.js").catch(()=>{});
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(refreshing)return;
+    refreshing=true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("./sw.js",{updateViaCache:"none"})
+    .then(reg=>reg.update())
+    .catch(()=>{});
+}
 </script>
 
 <!-- Pages redeploy trigger -->
