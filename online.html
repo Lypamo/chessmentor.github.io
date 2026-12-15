@@ -99,7 +99,11 @@ const configured = !Object.values(firebaseConfig).some(v => String(v).startsWith
 const $=id=>document.getElementById(id);
 const glyph={w:{k:"♔",q:"♕",r:"♖",b:"♗",n:"♘",p:"♙"},b:{k:"♚",q:"♛",r:"♜",b:"♝",n:"♞",p:"♟︎"}};
 let app,auth,db,user,role,roomId,roomRef,game=new Chess(),selected=null,targets=[],flipped=false,connected=false,finished=false,pendingMove=false,playerName="",opponentName="",moveListenerReady=false,gameId="",endReason="",hostColor="w",ownColor="w",guestColor="b",hostRematchChoice=null,guestRematchChoice=null,rematchResolvedFor="",promotionFrom=null,promotionTo=null;
-const params=new URLSearchParams(location.search),invitedRoom=params.get("room");\nconst pieceStyleKey="chess-mentor-piece-style";\nfunction applyPieceStyle(style){const allowed=["classic","modern","bold","minimal"];const value=allowed.includes(style)?style:"classic";document.body.classList.remove(...allowed.map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=$("pieceStyleOnline");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}\napplyPieceStyle(localStorage.getItem(pieceStyleKey)||"classic");\n$("pieceStyleOnline").addEventListener("change",e=>applyPieceStyle(e.target.value));
+const params=new URLSearchParams(location.search),invitedRoom=params.get("room");
+const pieceStyleKey="chess-mentor-piece-style";
+function applyPieceStyle(style){const allowed=["classic","modern","bold","minimal"];const value=allowed.includes(style)?style:"classic";document.body.classList.remove(...allowed.map(x=>"piece-style-"+x));document.body.classList.add("piece-style-"+value);const select=$("pieceStyleOnline");if(select)select.value=value;localStorage.setItem(pieceStyleKey,value)}
+applyPieceStyle(localStorage.getItem(pieceStyleKey)||"classic");
+$("pieceStyleOnline").addEventListener("change",e=>applyPieceStyle(e.target.value));
 function status(msg,kind=""){const el=$("connectionStatus");el.textContent=msg;el.className="notice "+kind}
 function gameStatus(msg,kind=""){const el=$("gameStatus");el.textContent=msg;el.className="notice "+kind}
 function pgn(){return game.pgn({maxWidth:80})}
@@ -126,7 +130,8 @@ function render(){
  $("whiteState").textContent=connected?"Подключён":"Создатель комнаты";
  $("blackState").textContent=connected?"Подключён":"Ожидание";
  $("roleText").textContent=ownColor==="w"?"Ты играешь белыми":"Ты играешь чёрными";
- const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\n":" "), ""):"Пока нет ходов.";
+ const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"
+":" "), ""):"Пока нет ходов.";
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
  $("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId);
  $("rematchPanel").classList.toggle("hidden",!finished||!connected);
@@ -223,7 +228,10 @@ async function squareClick(square){
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&piece.color===ownColor){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
 }
 $("createRoom").addEventListener("click",startHost);
-$("joinRoom").addEventListener("click",()=>joinRoom(invitedRoom));\n$("joinByCode").addEventListener("click",()=>{const code=$("roomCodeInput").value.trim();if(!/^\\d{6}$/.test(code)){status("Введи корректный 6-значный код комнаты.","error");return}joinRoom(code)});\n$("roomCodeInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\\D/g,"").slice(0,6)});\n$("copyRoomCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomId);status("Код комнаты скопирован.","good")}catch(e){status("Не удалось скопировать код.","error")}});
+$("joinRoom").addEventListener("click",()=>joinRoom(invitedRoom));
+$("joinByCode").addEventListener("click",()=>{const code=$("roomCodeInput").value.trim();if(!/^\d{6}$/.test(code)){status("Введи корректный 6-значный код комнаты.","error");return}joinRoom(code)});
+$("roomCodeInput").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,6)});
+$("copyRoomCode").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(roomId);status("Код комнаты скопирован.","good")}catch(e){status("Не удалось скопировать код.","error")}});
 $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.writeText($("inviteLink").value);status("Ссылка скопирована. Отправь её сопернику.","good")}catch(e){$("inviteLink").select();status("Выделил ссылку — скопируй её вручную.")}});
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
 $("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){endReason="host_resigned";await publishState();$("newGame").classList.remove("hidden");gameStatus("Ты сдался.")}else{endReason="guest_resigned";await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,gameId,at:Date.now()});gameStatus("Ты сдался.")}render();if(role==="host")$("deleteRoom").classList.remove("hidden")});
