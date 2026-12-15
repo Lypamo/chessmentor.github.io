@@ -2,7 +2,7 @@
   "rules": {
     "rooms": {
       "$room": {
-        ".write": "auth != null && !data.exists() && newData.child('hostUid').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('hostUid').val() === auth.uid) || (data.exists() && !newData.exists() && (data.child('hostUid').val() === auth.uid || (data.child('createdAt').isNumber() && data.child('createdAt').val() < now - 86400000))))",
         "guestUid": {
           ".read": "auth != null && (!data.exists() || data.val() === auth.uid || root.child('rooms').child($room).child('hostUid').val() === auth.uid)",
           ".write": "auth != null && !data.exists() && newData.val() === auth.uid"
@@ -28,6 +28,9 @@
               ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber()"
             }
           }
+        },
+        "createdAt": {
+          ".read": "auth != null"
         }
       }
     },
@@ -45,8 +48,21 @@
     "globalChat": {
       ".read": "auth != null",
       "$messageId": {
-        ".write": "auth != null && !data.exists() && newData.child('uid').val() === auth.uid",
+        ".write": "auth != null && ((!data.exists() && newData.child('uid').val() === auth.uid) || (data.exists() && !newData.exists() && data.child('at').isNumber() && data.child('at').val() < now - 86400000))",
         ".validate": "newData.hasChildren(['uid','name','text','at']) && newData.child('uid').val() === auth.uid && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 24 && newData.child('text').isString() && newData.child('text').val().length > 0 && newData.child('text').val().length <= 500 && newData.child('at').isNumber()"
+      },
+      ".indexOn": [
+        "at"
+      ]
+    },
+    "roomExpiry": {
+      ".read": "auth != null",
+      ".indexOn": [
+        "createdAt"
+      ],
+      "$roomId": {
+        ".write": "auth != null && ((!data.exists() && newData.child('createdAt').isNumber() && newData.child('createdAt').val() === root.child('rooms').child($roomId).child('createdAt').val()) || (data.exists() && !newData.exists() && (data.child('createdAt').val() < now - 86400000 || root.child('rooms').child($roomId).child('hostUid').val() === auth.uid)))",
+        ".validate": "newData.hasChildren(['createdAt']) && newData.child('createdAt').isNumber()"
       }
     }
   }
