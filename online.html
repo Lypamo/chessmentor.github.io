@@ -324,6 +324,7 @@ $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.wr
 $("backHome").addEventListener("click",()=>location.href="./");
 if(invitedRoom){$("createRoom").classList.add("hidden");$("hostColor").classList.add("hidden");$("joinRoom").classList.remove("hidden");$("gameArea").classList.remove("hidden");status("Введи свой ник и нажми «Подключиться».")}else{role="host";$("roleText").textContent="Выбери цвет и создай комнату"}
 $("newGame").classList.add("hidden");
+if(configured)initFirebase().catch(error=>console.warn("Не удалось выполнить очистку старых комнат:",error));
 if(!configured)status("Онлайн-игра временно недоступна: Firebase не настроен.","error");
 </script>
 <script type="module" src="./global-chat-widget.js"></script>
