@@ -130,8 +130,7 @@ function render(){
  $("whiteState").textContent=connected?"Подключён":"Создатель комнаты";
  $("blackState").textContent=connected?"Подключён":"Ожидание";
  $("roleText").textContent=ownColor==="w"?"Ты играешь белыми":"Ты играешь чёрными";
- const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"
-":" "), ""):"Пока нет ходов.";
+ const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\\n":" "), ""):"Пока нет ходов.";
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
  $("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId);
  $("rematchPanel").classList.toggle("hidden",!finished||!connected);
