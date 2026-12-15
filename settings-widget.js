@@ -61,6 +61,18 @@ body[data-cm-theme="light"] .tabs{background:#e2e8dc!important;border-color:#cbd
 body[data-cm-theme="light"] .tab{color:#465341}body[data-cm-theme="light"] .tab.active{background:#c9dfbd!important;color:#20351a!important}
 body[data-cm-theme="light"] textarea,body[data-cm-theme="light"] input,body[data-cm-theme="light"] select,body[data-cm-theme="light"] .move-list,body[data-cm-theme="light"] .stat,body[data-cm-theme="light"] .analysis-row{background:#f4f6f1!important;color:#20271f!important;border-color:#cbd2c3!important}
 body[data-cm-theme="light"] button{color:#20271f}
+body[data-cm-theme="light"] button.primary,body[data-cm-theme="light"] .primary{background:#315b3b!important;border-color:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .tab.active{background:#315b3b!important;border-color:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .dashboard-card.featured{background:#315b3b!important;border-color:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .dashboard-card.featured>span:not(.card-icon){color:#eef7eb!important}
+body[data-cm-theme="light"] .dashboard-card.featured .card-kicker{color:#d8efc5!important}
+body[data-cm-theme="light"] .card-icon{background:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .tag.good{background:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .notice.good{background:#315b3b!important;color:#fff!important}
+body[data-cm-theme="light"] .pill{background:#315b3b!important;color:#fff!important;border-color:#315b3b!important}
+body[data-cm-theme="light"] .online-nav a,body[data-cm-theme="light"] .online-nav span{color:#20271f!important}
+body[data-cm-theme="light"] .online-nav a{background:#e2e8dc!important}
+body[data-cm-theme="light"] .primary:disabled{color:#fff!important;opacity:.55}
 body[data-cm-theme="light"] .sq.light{background:#f0e5cf!important}body[data-cm-theme="light"] .sq.dark{background:#91ad7d!important}
 body[data-cm-theme="midnight"]{--bg:#111a2a;--panel:#19263a;--panel2:#243650;--line:#354c6a;--text:#e7efff;--muted:#9aacc8;--green:#7cc6bd;--green2:#244e50;background:radial-gradient(ellipse at top,#1c3150,#101827 65%)!important;color:#e7efff!important}
 body[data-cm-theme="midnight"] .panel{background:#19263a!important;border-color:#354c6a!important}
