@@ -79,6 +79,7 @@ cd chessmentor.github.io
 | `index.html` | Основное приложение: анализ, тренировка и игра против Stockfish |
 | `online.html` | Онлайн-комнаты и синхронизация партий |
 | `profile.html` | Анонимный профиль и история онлайн-партий |
+| `global-chat-widget.js` | Встроенный общий чат для всех разделов |
 | `firebase_database_rules.json` | Правила безопасности Firebase Realtime Database |
 | `manifest.webmanifest` | Настройки PWA |
 | `sw.js` | Кэширование ресурсов |
@@ -164,6 +165,7 @@ Serve the project using a local HTTP server, such as VS Code Live Server. Servic
 | `index.html` | Main app: analysis, training, and Stockfish games |
 | `online.html` | Online rooms and game synchronisation |
 | `profile.html` | Anonymous profile and online game history |
+| `global-chat-widget.js` | Embedded global chat widget across app sections |
 | `firebase_database_rules.json` | Firebase Realtime Database security rules |
 | `manifest.webmanifest` | PWA configuration |
 | `sw.js` | Resource caching |
