@@ -200,7 +200,7 @@ async function squareClick(square){
  if(selected){const move=game.moves({square:selected,verbose:true}).find(m=>m.to===square);if(move){
   try{const promotion=move.promotion?($("promotion").value||"q"):undefined;const payload={from:selected,to:square};if(promotion)payload.promotion=promotion;
    if(role==="host"){const played=game.move(payload);if(!played)return;selected=null;targets=[];await publishState();gameStatus("Ты сыграл "+played.san+".");render()}
-   else{pendingMove=true;selected=null;targets=[];await push(ref(db,"rooms/"+roomId+"/moves"),{type:"move",move:payload,from:user.uid,at:Date.now()});gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
+   else{pendingMove=true;selected=null;targets=[];await push(ref(db,"rooms/"+roomId+"/moves"),{type:"move",move:payload,from:user.uid,gameId,at:Date.now()});gameStatus("Ход отправлен. Ждём подтверждения создателя комнаты.");render()}
   }catch(e){gameStatus("Не удалось отправить ход: "+e.message,"error");pendingMove=false;render()}return;
  }}
  const piece=game.get(square);if(piece&&piece.color===game.turn()&&((role==="host"&&piece.color==="w")||(role==="guest"&&piece.color==="b"))){selected=square;targets=game.moves({square,verbose:true}).map(m=>m.to)}else{selected=null;targets=[]}render();
