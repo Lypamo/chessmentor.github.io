@@ -46,7 +46,7 @@ button,input,select{font:inherit}button{border:1px solid var(--line);border-radi
    <button id="flipBoard" class="ghost">↻ Перевернуть</button>
    <button id="resign" disabled>Сдаться</button>
    <button id="newGame" class="hidden">Новая партия</button>
-   <button id="deleteRoom" class="hidden">Удалить комнату</button>
+   <button id="deleteRoom" class="hidden">Удалить комнату и партии</button>
   </div>
   <div id="gameStatus" class="notice" style="margin-top:10px">После подключения соперника можно начинать.</div>
  </div>
@@ -147,8 +147,8 @@ function render(){
  $("roleText").textContent=role==="host"?"Ты играешь белыми":"Ты играешь чёрными";
  const hist=game.history();$("moveList").textContent=hist.length?hist.reduce((out,m,i)=>out+(i%2===0?(Math.floor(i/2)+1)+". ":"")+m+(i%2===1?"\n":" "), ""):"Пока нет ходов.";
  $("copyPgn").disabled=!hist.length;$("resign").disabled=!connected||finished;
- $("deleteRoom").classList.toggle("hidden",role!=="host"||!finished);
- if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host")}
+ $("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId);
+ if(game.isGameOver()){finished=true;$("newGame").classList.toggle("hidden",role!=="host");$("resign").disabled=true;gameStatus(game.isCheckmate()?"Мат. "+(game.turn()==="w"?"Чёрные":"Белые")+" победили.":"Партия завершена вничью.","good");$("deleteRoom").classList.toggle("hidden",role!=="host"||!roomId)}
 }
 function syncState(){return {pgn:pgn(),white:playerName||"Создатель комнаты",black:opponentName||"Гость",gameId,updatedAt:Date.now(),ended:finished||game.isGameOver(),result:endReason}}
 async function publishState(){await set(ref(db,"rooms/"+roomId+"/state"),syncState())}
@@ -213,7 +213,7 @@ $("copyLink").addEventListener("click",async()=>{try{await navigator.clipboard.w
 $("flipBoard").addEventListener("click",()=>{flipped=!flipped;render()});
 $("resign").addEventListener("click",async()=>{if(!connected||finished||!confirm("Сдаться?"))return;finished=true;if(role==="host"){endReason="host_resigned";await publishState();$("newGame").classList.remove("hidden");gameStatus("Ты сдался.")}else{endReason="guest_resigned";await push(ref(db,"rooms/"+roomId+"/moves"),{type:"resign",from:user.uid,gameId,at:Date.now()});gameStatus("Ты сдался.")}render();if(role==="host")$("deleteRoom").classList.remove("hidden")});
 $("newGame").addEventListener("click",async()=>{if(role!=="host"||!connected)return;game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;await publishState();gameStatus("Началась новая партия.");render()});
-$("deleteRoom").addEventListener("click",async()=>{if(role!=="host"||!roomId||!finished)return;if(!confirm("Удалить комнату и все её ходы? Это действие нельзя отменить."))return;try{await remove(ref(db,"rooms/"+roomId));connected=false;$("gameArea").classList.add("hidden");$("inviteArea").classList.add("hidden");status("Комната и её история удалены из Firebase.","good")}catch(e){gameStatus("Не удалось удалить комнату: "+e.message,"error")}});
+$("deleteRoom").addEventListener("click",async()=>{if(role!=="host"||!roomId)return;if(!confirm("Удалить комнату, все партии и историю ходов из Firebase? Это действие нельзя отменить."))return;try{await remove(ref(db,"rooms/"+roomId));connected=false;$("gameArea").classList.add("hidden");$("inviteArea").classList.add("hidden");status("Комната и её история удалены из Firebase.","good")}catch(e){gameStatus("Не удалось удалить комнату: "+e.message,"error")}});
 $("copyPgn").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(pgn());gameStatus("PGN скопирован. Его можно вставить во вкладку «Импорт».","good")}catch(e){gameStatus("Не удалось скопировать PGN.","error")}});
 $("backHome").addEventListener("click",()=>location.href="./");
 if(invitedRoom){$("createRoom").classList.add("hidden");$("gameArea").classList.remove("hidden");joinRoom(invitedRoom)}else{role="host";$("roleText").textContent="Создай комнату, чтобы играть белыми"}
