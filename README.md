@@ -34,6 +34,7 @@ Chess Mentor — браузерное шахматное приложение д
 - **Онлайн-игра.** Создавай комнату и приглашай соперника по ссылке. Ходы синхронизируются через Firebase Realtime Database.
 - **Анонимный профиль.** Для онлайн-режима используется Firebase Anonymous Authentication — без электронной почты и пароля. Можно задать никнейм.
 - **История партий.** Импортированные партии и игры против Stockfish сохраняются локально в браузере. Завершённые онлайн-партии сохраняются в анонимном профиле.
+- **Автоочистка.** Сообщения общего чата и онлайн-комнаты старше 24 часов удаляются при посещении приложения; сохранённая история партий в профиле не затрагивается.
 - **PWA.** Приложение можно установить на поддерживаемое устройство через браузер.
 
 ### Онлайн-режим и приватность
@@ -120,6 +121,7 @@ Chess Mentor is a browser-based chess application for reviewing games, finding m
 - **Online games.** Create a room and invite an opponent using a link. Moves are synchronised through Firebase Realtime Database.
 - **Anonymous profile.** Online play uses Firebase Anonymous Authentication — no email address or password required. You can choose a nickname.
 - **Game history.** Imported games and games against Stockfish are stored locally in the browser. Completed online games are saved to the anonymous profile.
+- **Automatic cleanup.** Global chat messages and online rooms older than 24 hours are removed when the app is visited; saved profile game history is kept.
 - **PWA support.** Install the app on supported devices through your browser.
 
 ### Online play & privacy
