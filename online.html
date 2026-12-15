@@ -149,7 +149,7 @@ async function initFirebase(){
 }
 function gameResult(){if(game.isCheckmate())return game.turn()==="w"?"0-1":"1-0";if(game.isDraw())return "1/2-1/2";if(endReason==="host_resigned")return hostColor==="w"?"0-1":"1-0";if(endReason==="guest_resigned")return hostColor==="w"?"1-0":"0-1";return "*"}
 async function saveCompletedGame(){
- if(!user||!roomId||!gameId||(!finished&&!game.isGameOver())||!pgn()||savedGameIds.has(gameId))return;
+ if(!user||!roomId||!gameId||(!finished&&!game.isGameOver())||savedGameIds.has(gameId))return;
  const id=gameId;savedGameIds.add(id);const nickname=(playerName||localStorage.getItem("chess-mentor-nickname")||"Игрок").trim().slice(0,24)||"Игрок";
  try{const base="profiles/"+user.uid;await update(ref(db,base),{nickname,updatedAt:Date.now()});await set(ref(db,base+"/games/"+id),{gameId:id,roomId,white:hostColor==="w"?(role==="host"?nickname:(opponentName||"Соперник")):(role==="host"?(opponentName||"Соперник"):nickname),black:hostColor==="b"?(role==="host"?nickname:(opponentName||"Соперник")):(role==="host"?(opponentName||"Соперник"):nickname),result:gameResult(),pgn:pgn(),endedAt:Date.now(),reason:endReason||(game.isCheckmate()?"Мат":"Ничья")});}catch(e){savedGameIds.delete(id);console.warn("Не удалось сохранить партию в профиль:",e);gameStatus("Партия завершена, но история не сохранилась. Проверь правила Firebase.","error")}
 }
@@ -203,7 +203,7 @@ async function startHost(){
  try{
   if(!configured){status("Онлайн-игра временно недоступна: Firebase не настроен.","error");return}
   $("createRoom").disabled=true;status("Подключаемся к Firebase…");await initFirebase();
-  role="host";roomId="";playerName=$("playerName").value.trim();hostColor=$("hostColor").value==="random"?(Math.random()<0.5?"w":"b"):$("hostColor").value;guestColor=hostColor==="w"?"b":"w";ownColor=hostColor;flipped=ownColor==="b";opponentName="Гость";game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;connected=false;
+  role="host";roomId="";playerName=$("playerName").value.trim().slice(0,24);localStorage.setItem("chess-mentor-nickname",playerName);hostColor=$("hostColor").value==="random"?(Math.random()<0.5?"w":"b"):$("hostColor").value;guestColor=hostColor==="w"?"b":"w";ownColor=hostColor;flipped=ownColor==="b";opponentName="Гость";game=new Chess();gameId=crypto.randomUUID();endReason="";finished=false;pendingMove=false;connected=false;
   const hostName=playerName||"Создатель комнаты";for(let attempt=0;attempt<20;attempt++){const candidate=String(100000+Math.floor(Math.random()*900000));const candidateRef=ref(db,"rooms/"+candidate);try{await set(candidateRef,{hostUid:user.uid,createdAt:Date.now(),state:{pgn:"",white:hostColor==="w"?hostName:"Гость",black:hostColor==="b"?hostName:"Гость",hostColor,gameId,updatedAt:Date.now(),ended:false},moves:{}});roomId=candidate;roomRef=candidateRef;break}catch(e){if(e.code==="PERMISSION_DENIED"||/permission_denied/i.test(String(e.message)))continue;throw e}}if(!roomId)throw new Error("Не удалось создать комнату с уникальным кодом. Попробуй ещё раз.");
   const url=new URL(location.href);url.searchParams.set("room",roomId);$("inviteLink").value=url.toString();$("roomCodeDisplay").textContent=roomId;$("inviteArea").classList.remove("hidden");$("gameArea").classList.remove("hidden");status("Комната создана. Отправь ссылку другу.","good");listenToRoom();render();
  }catch(e){console.error(e);status("Не удалось создать комнату: "+e.message,"error");$("createRoom").disabled=false}
@@ -211,7 +211,7 @@ async function startHost(){
 async function joinRoom(id){
  try{
   if(!configured){status("Firebase ещё не настроен. Владелец сайта должен подключить проект.","error");return}
-  $("createRoom").classList.add("hidden");$("hostColor").classList.add("hidden");status("Подключаемся к комнате…");await initFirebase();role="guest";roomId=id;playerName=$("playerName").value.trim();roomRef=ref(db,"rooms/"+roomId);
+  $("createRoom").classList.add("hidden");$("hostColor").classList.add("hidden");status("Подключаемся к комнате…");await initFirebase();role="guest";roomId=id;playerName=$("playerName").value.trim().slice(0,24);localStorage.setItem("chess-mentor-nickname",playerName);roomRef=ref(db,"rooms/"+roomId);
   // Read only the host marker; room-wide reads are intentionally denied by the database rules.
   const hostSnap=await get(ref(db,"rooms/"+roomId+"/hostUid"));
   if(!hostSnap.exists())throw new Error("Эта комната удалена или больше не существует. Попроси создателя прислать новую ссылку.");
